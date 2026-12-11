@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wearline SpaceShip</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<style>
+:root{
+  --paper:#eef1f3; --card:#fff; --ink:#14232e; --steel:#5b6b78; --line:#c9d2d9;
+  --red:#c8321f; --amber:#c97c00; --blue:#2b6a9e; --teal:#2f7f7a; --grey:#7d8b96;
+  --font:"Bahnschrift","DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#10191f; --card:#18242c; --ink:#e6edf1; --steel:#9aabb7; --line:#2c3b46;
+    --red:#ff6a55; --amber:#f0a62a; --blue:#6fb0e6; --teal:#5cc2bb; --grey:#8a99a4}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--font)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;
+  padding:1.5rem clamp(1rem,4vw,3rem) 1rem;border-bottom:3px solid var(--ink)}
+h1{margin:0;font-size:2.2rem;letter-spacing:.01em}
+h2{font-size:1.35rem;margin:2rem 0 .75rem}
+h3{margin:0 0 .5rem;font-size:1.05rem}
+.sub,.muted{color:var(--steel);margin:.2rem 0 0;font-weight:400;font-size:.95rem}
+main{padding:0 clamp(1rem,4vw,3rem) 2rem;max-width:1400px;margin:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:.45rem .9rem;border-radius:3px}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{padding:.2rem .6rem;font-size:.85rem}
+button.danger{background:transparent;color:var(--red);border-color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.banner{background:var(--red);color:#fff;padding:.8rem clamp(1rem,4vw,3rem);display:flex;
+  justify-content:space-between;align-items:center;gap:1rem;font-weight:600}
+.banner button{background:#fff;color:var(--red);border-color:#fff}
+@media (prefers-reduced-motion:no-preference){.banner:not([hidden]){animation:pulse 1.2s 3}}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.bucket{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);padding:.8rem;min-height:9rem}
+.bucket h3{display:flex;justify-content:space-between;color:var(--c)}
+.bucket .n{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.col{background:var(--card);border:1px solid var(--line);padding:.8rem}
+.item{border-top:1px solid var(--line);padding:.6rem 0}
+.item:first-of-type{border-top:0}
+.row{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.meta{color:var(--steel);font-size:.85rem}
+.chip{font-size:.75rem;padding:0 .4rem;border:1px solid currentColor;border-radius:2px;margin-left:.4rem}
+.chip.replace{color:var(--red)} .chip.maintain{color:var(--teal)}
+.bar{height:6px;background:var(--line);margin:.35rem 0;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--grey))}
+.empty{color:var(--steel);font-size:.9rem;margin:.4rem 0}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+form{background:var(--card);border:1px solid var(--line);padding:1rem;display:grid;gap:.6rem}
+label{display:grid;gap:.2rem;font-size:.9rem;color:var(--steel)}
+input,select{font:inherit;padding:.4rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:3px}
+.plane{background:var(--card);border:1px solid var(--line);margin-top:1rem;padding:1rem}
+.plane-head{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center}
+.plane-head h3{margin:0;font-size:1.25rem}
+.log{display:flex;gap:.4rem;align-items:center}
+.log input{width:5.5rem}
+table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.92rem}
+th,td{text-align:left;padding:.4rem .3rem;border-top:1px solid var(--line)}
+th{color:var(--steel);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto}
+footer{padding:1rem clamp(1rem,4vw,3rem);color:var(--steel);font-size:.85rem;border-top:1px solid var(--line)}
+
+
+/* Dark glass theme over the photo */
+:root{--card:rgba(10,18,25,.68);--ink:#e8eff3;--steel:#aebcc6;--line:rgba(255,255,255,.2);--paper:rgba(255,255,255,.08);
+  --gold:#ff9a4a;--red:#ff6a55;--amber:#f0a62a;--blue:#6fb0e6;--teal:#5cc2bb}
+html{background:#0b141b}
+body{background:transparent;color:var(--ink)}
+.bg{position:fixed;inset:0;z-index:0;background:
+  linear-gradient(to bottom,rgba(8,14,20,.0) 0%,rgba(8,14,20,.25) 40%,rgba(8,14,20,.55) 100%),
+  url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDEwMDAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAzMDUwZiIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMwYTEzMzAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxYjExNDAiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9Im4xIiBjeD0iLjI1IiBjeT0iLjMiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YTNjZmYiIHN0b3Atb3BhY2l0eT0iLjM1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2EzY2ZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9Im4yIiBjeD0iLjgiIGN5PSIuMiIgcj0iLjQ1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjdhMmYiIHN0b3Atb3BhY2l0eT0iLjI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY3YTJmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InAiIGN4PSIuNSIgY3k9Ii4xMiIgcj0iLjYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmYjhmZiIvPjxzdG9wIG9mZnNldD0iLjM1IiBzdG9wLWNvbG9yPSIjMWY0ZjljIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUwYjFjIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIiBmaWxsPSJ1cmwoI3MpIi8+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iMTAwMCIgZmlsbD0idXJsKCNuMSkiLz48cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIiBmaWxsPSJ1cmwoI24yKSIvPgo8Y2lyY2xlIGN4PSI2NjMiIGN5PSI5NzAiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTMzMyIgY3k9IjQ5IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9Ijc0OCIgY3k9IjU5NiIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI3NiIgY3k9Ijg4IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjE0MyIgY3k9IjI0NiIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIxMjEiIGN5PSI4NDYiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iNDU3IiBjeT0iNjQ1IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxMTgxIiBjeT0iNTk5IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjQ1MiIgY3k9IjQ3IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjU5MyIgY3k9IjQyOSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxMTY5IiBjeT0iMzE1IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjU5NSIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI3NjIiIGN5PSI5OSIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxMTU1IiBjeT0iNjEiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTAxNiIgY3k9IjY5NiIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIxNTkxIiBjeT0iMzIxIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9Ijc0MCIgY3k9IjMwNiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNDMxIiBjeT0iNzk4IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjExNzYiIGN5PSIzMDciIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNzAzIiBjeT0iNzQ2IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjEyNDciIGN5PSI3NCIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIzMzciIGN5PSI3NzUiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjEwMDEiIGN5PSI0MzEiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTU2NSIgY3k9IjU3MSIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI2OTYiIGN5PSI3MTEiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjExODciIGN5PSI4MTYiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTkxIiBjeT0iOTY3IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIxNDI3IiBjeT0iNjgwIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjE0OTciIGN5PSI3MTgiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjU4MiIgY3k9IjczMyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI0NiIgY3k9Ijk2MyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIzNDQiIGN5PSI2MjUiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iMjIzIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNTEyIiBjeT0iMjUzIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjEwMTYiIGN5PSI4MiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI4MjIiIGN5PSI1NjIiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9Ijg4MSIgY3k9Ijg4NCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxNDQ2IiBjeT0iNDI1IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI0NzIiIGN5PSIxNTQiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMzA5IiBjeT0iMjM3IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjQ5NiIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI1MzgiIGN5PSIyODgiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iODU4IiBjeT0iNTQ3IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIyNTciIGN5PSI3MDciIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iOTM1IiBjeT0iOTIxIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI4MTUiIGN5PSI0MDgiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iOTg2IiBjeT0iNjQ5IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjM5MCIgY3k9IjY4IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjMzMiIgY3k9IjExMiIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMjA5IiBjeT0iMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxMDk4IiBjeT0iMTAzIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxNDQiIGN5PSI4OTUiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMzA0IiBjeT0iNjQ5IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMjMzIiBjeT0iMzcyIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjIzNiIgY3k9Ijg2OSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI5ODMiIGN5PSI0OTUiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjI5NSIgY3k9IjEwNCIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTUxNiIgY3k9IjI3MSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxMDU3IiBjeT0iMjMiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iNzA2IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjE1NTIiIGN5PSI1NDAiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjE0MjUiIGN5PSI4NjUiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjM0MiIgY3k9IjM2NCIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMzAzIiBjeT0iMjI4IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjQ5MCIgY3k9IjgzNyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI0MDkiIGN5PSI1MzAiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTQ5NyIgY3k9IjI5IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijk2NyIgY3k9IjI2NSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI5MTUiIGN5PSI4MjciIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijc0NiIgY3k9IjgyIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjQ2NCIgY3k9IjQ4MSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI0MTgiIGN5PSI0OTQiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iOTgxIiBjeT0iOTMxIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMzE3IiBjeT0iODYiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9Ijc5NSIgY3k9IjgwMSIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iOTc5IiBjeT0iOTEwIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjEzMDIiIGN5PSIzNDAiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iOTQ4IiBjeT0iNDExIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxNDg0IiBjeT0iMTYyIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjU2IiBjeT0iMTU0IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjEzNDMiIGN5PSIxNDkiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTM0NiIgY3k9Ijk1OSIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTEyMyIgY3k9IjU2MSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIyOSIgY3k9IjgxOCIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTA3OCIgY3k9Ijc2NyIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIzOTgiIGN5PSI4NDUiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iNTE1IiBjeT0iMjE3IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNTY0IiBjeT0iNjAwIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMTE0IiBjeT0iNDI5IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjE1MTUiIGN5PSIzNjIiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTAyNyIgY3k9IjEzMyIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxMDcyIiBjeT0iNTIyIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjE1OTAiIGN5PSIxODciIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTU4OSIgY3k9IjgxOCIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIyODkiIGN5PSI0ODQiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTEzOSIgY3k9IjYzIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIxNTkwIiBjeT0iMTA4IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjUwOCIgY3k9IjE5NSIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTU4MSIgY3k9IjEwMCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIxMTUwIiBjeT0iMjgiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNjY2IiBjeT0iNjI3IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjE0MTgiIGN5PSIyODMiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTAzOSIgY3k9Ijk2NCIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMTQ1IiBjeT0iOTE0IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjI4MCIgY3k9IjQyNiIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI5MDUiIGN5PSIzMjMiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iODc3IiBjeT0iNzQiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMjUwIiBjeT0iOTE4IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjI5MiIgY3k9IjI1OSIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI0NDkiIGN5PSI3NjQiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iOTk3IiBjeT0iMTY2IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIzMzAiIGN5PSI3MjMiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iNDMxIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjY1MiIgY3k9Ijk0IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjM0NiIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI5MDIiIGN5PSI3MjAiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNjc4IiBjeT0iNTI5IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjEwNDkiIGN5PSI5ODMiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iNDY4IiBjeT0iOTk1IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjU0MyIgY3k9IjI3OCIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI1NTMiIGN5PSI3NzMiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTM4NCIgY3k9IjgzOCIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMzA1IiBjeT0iNTQ5IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjE0MzQiIGN5PSIzMzQiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTE3IiBjeT0iODE4IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI4NzEiIGN5PSI5MTYiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMzQiIGN5PSI2NDkiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTcxIiBjeT0iNjIyIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjU0MSIgY3k9Ijg4MyIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjM0NyIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI1NDgiIGN5PSI2MzYiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTA3OSIgY3k9IjcyNiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIzMzAiIGN5PSIyNjgiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNDEzIiBjeT0iOTU0IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMDg3IiBjeT0iNzc3IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjkxMiIgY3k9IjUxMiIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNTU0IiBjeT0iMzU1IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijc1IiBjeT0iMTUiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTA1MyIgY3k9IjQ4NiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIyMTciIGN5PSI2NzQiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjEzNDQiIGN5PSI1MDYiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTAzNyIgY3k9IjMxNSIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNDcwIiBjeT0iMzUwIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjgyOCIgY3k9IjM1NSIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIyOSIgY3k9IjcyIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI4ODIiIGN5PSIxNjciIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTM2MiIgY3k9Ijg2MSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMjI2IiBjeT0iMjQ4IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI5MiIgY3k9IjQ3MCIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI1NTAiIGN5PSI0NTYiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iNzQ1IiBjeT0iOTg0IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI1MDAiIGN5PSIzNSIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNzMwIiBjeT0iMTg3IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijc4MSIgY3k9Ijg1IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjEwMjkiIGN5PSI2NzEiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTAzMyIgY3k9Ijc5NCIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSI1NDEiIGN5PSI4MzYiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iODE4IiBjeT0iNjAwIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iMzA2IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNzMiIGN5PSI1OTkiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTM0NiIgY3k9IjkxNCIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTU2NSIgY3k9IjMzMyIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMzA2IiBjeT0iMjkwIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI4OSIgY3k9Ijg0NCIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTUwMiIgY3k9IjcxNyIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxMDcyIiBjeT0iNzcwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjE0MDUiIGN5PSI1OTgiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjE3NCIgY3k9IjMxIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjEzMDQiIGN5PSIzNjkiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iOTI0IiBjeT0iNTcxIiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjEyODIiIGN5PSI1NDQiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjEwMDIiIGN5PSIyNzAiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTQzIiBjeT0iNzY2IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjEzNTAiIGN5PSI1MzgiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNTE2IiBjeT0iODI4IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjQ4MCIgY3k9Ijc0NiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNTE1IiBjeT0iNjY1IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9Ijc4MyIgY3k9Ijc4IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjE1NzAiIGN5PSI0NyIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNTgiIGN5PSI2MTQiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iNTIwIiBjeT0iNjY3IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxMjcyIiBjeT0iNTgxIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9Ijk4NyIgY3k9IjYyIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjEzNzYiIGN5PSIxMDEiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjEzODMiIGN5PSI1MDEiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijk1MSIgY3k9IjQ3NyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxMTI0IiBjeT0iMjA0IiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSI5NjgiIGN5PSIxNyIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTU2IiBjeT0iODM5IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjU1MCIgY3k9IjM5NiIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNTIiIGN5PSI1OTUiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTUzMCIgY3k9IjUzNiIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMjcxIiBjeT0iNjE3IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIyMzAiIGN5PSI3MjAiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjEwMTkiIGN5PSI5MTkiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIxNjIiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTM5NSIgY3k9IjQ2MSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxNDg5IiBjeT0iMTQ0IiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijc3MCIgY3k9IjMyMyIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIzIiBjeT0iMzMyIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSIyNDUiIGN5PSI5NjIiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTUxNSIgY3k9IjI5NiIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTMzIiBjeT0iNDAyIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjczOCIgY3k9Ijk0NyIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI5OCIgY3k9IjI4NyIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxMzU1IiBjeT0iMjkyIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI1MTAiIGN5PSI5OTQiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjEwNDYiIGN5PSIzMjMiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iODc2IiBjeT0iOTA1IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjExMzQiIGN5PSI1NjIiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTAxIiBjeT0iOTU1IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI5MjMiIGN5PSI2MjkiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iOTk0IiBjeT0iNTAiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMzQ5IiBjeT0iNDgzIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjU3NyIgY3k9IjMwNCIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iODMxIiBjeT0iNjcxIiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijk4OSIgY3k9IjU3MCIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMjQ1IiBjeT0iMTcxIiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxNTMiIGN5PSIyMTIiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTEyNyIgY3k9IjIyNSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxNTU0IiBjeT0iNDYwIiByPSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjExMjEiIGN5PSIxOTciIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMzU3IiBjeT0iMzUwIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjY1MyIgY3k9IjI0NCIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTE2NiIgY3k9IjIwNiIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI3ODQiIGN5PSI0MjMiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9Ijc3MSIgY3k9IjI3NiIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTAyMCIgY3k9IjI4NCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIyNTciIGN5PSI3MDMiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTg5IiBjeT0iMjc3IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjgxOCIgY3k9IjY2MSIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI2MzkiIGN5PSI4NjkiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNjYiIGN5PSI0MzUiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjEyMDIiIGN5PSI1MDEiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iODAxIiBjeT0iOTUyIiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjkxOSIgY3k9IjI1NCIgcj0iMC42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIzMTYiIGN5PSIxNTUiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTQ3OCIgY3k9IjcxNyIgcj0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTc0IiBjeT0iNTY0IiByPSIwLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjI1NyIgY3k9IjIzOCIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxMzIxIiBjeT0iNzMyIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSIxMjgzIiBjeT0iMjU3IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9IjE0MzAiIGN5PSI3ODIiIHI9IjAuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4zIi8+PGNpcmNsZSBjeD0iMTQ0IiBjeT0iMzA3IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9Ijc5NCIgY3k9IjI2NyIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIyMSIgY3k9IjU1MCIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iNTcwIiBjeT0iOTgxIiByPSIxIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI5NzMiIGN5PSI1MzgiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNTkiIGN5PSI5ODMiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMTEzIiBjeT0iMjIiIHI9IjAuOCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PGNpcmNsZSBjeD0iMTM4MSIgY3k9IjY2MiIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSI1MjYiIGN5PSIyMzMiIHI9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPjxjaXJjbGUgY3g9Ijc1OCIgY3k9IjIzMiIgcj0iMS4yIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjMiLz48Y2lyY2xlIGN4PSIxNDI1IiBjeT0iMzQ2IiByPSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjkiLz48Y2lyY2xlIGN4PSI3NDIiIGN5PSI2OTgiIHI9IjEuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iMTMiIGN5PSI4MTYiIHI9IjEiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMyIvPjxjaXJjbGUgY3g9IjQyMCIgY3k9IjUwNyIgcj0iMC44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSIxNTY4IiBjeT0iODM5IiByPSIwLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9Ijk1MiIgY3k9IjIyNiIgcj0iMSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC43Ii8+PGNpcmNsZSBjeD0iMjIzIiBjeT0iOTc0IiByPSIxLjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPgo8Y2lyY2xlIGN4PSIxMDAwIiBjeT0iMTY1MCIgcj0iOTAwIiBmaWxsPSIjNmNjNGZmIiBvcGFjaXR5PSIuMjUiLz48Y2lyY2xlIGN4PSIxMDAwIiBjeT0iMTY2MCIgcj0iODgwIiBmaWxsPSJ1cmwoI3ApIi8+Cjwvc3ZnPg==") center top/cover no-repeat}
+.top,.banner,main,footer,.tabs{position:relative;z-index:1}
+.top{min-height:42vh;align-items:flex-end;border-bottom:0;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.top .sub{color:#e6edf1}
+button{background:var(--gold);color:#14110a;border-color:var(--gold);font-weight:600}
+button.ghost{background:rgba(0,0,0,.4);color:#fff;border-color:#fff}
+button.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.banner button{background:#fff;color:#c8321f;border-color:#fff}
+option{background:#12202a;color:#fff}
+.card,.bucket,.col,form,.plane{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+footer{color:#cfd9e0;border-top-color:rgba(255,255,255,.25)}
+/* Tabs */
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem clamp(1rem,4vw,3rem);background:rgba(8,14,20,.8);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.tab{background:transparent;color:#fff;border:1px solid var(--line);padding:.6rem 1.1rem;font-size:1rem;display:flex;gap:.5rem;align-items:center}
+.tab[aria-selected=true]{background:var(--gold);color:#14110a;border-color:var(--gold)}
+.badge{background:var(--red);color:#fff;border-radius:99px;font-size:.78rem;padding:0 .5rem;min-width:1.4rem;text-align:center}
+.tab .badge:empty{display:none}
+section[hidden]{display:none}
+h2{margin-top:1.25rem}
+
+
+/* v3: compact top bar, dialog, groups */
+.top{min-height:0;position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;
+  padding:.5rem clamp(.75rem,3vw,2rem);background:linear-gradient(rgba(8,14,20,.8),rgba(8,14,20,.4));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top h1{font-size:1.3rem;line-height:1.1;margin:0}
+.top .sub{font-size:.8rem;margin:0}
+[contenteditable]{outline:none;border-radius:3px}
+[contenteditable]:focus{box-shadow:0 0 0 2px var(--gold)}
+.tabs{position:static;background:none;border:0;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none;flex:1}
+.tab{padding:.4rem .8rem;font-size:.95rem}
+.tools{display:flex;gap:.4rem}
+.tools button{padding:.35rem .7rem;font-size:.85rem}
+main{padding-top:.25rem}
+body.photo main,body.photo footer,body.photo .banner{display:none}
+.btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.3rem}
+.acts{white-space:nowrap}
+tr.grp th{background:rgba(255,255,255,.08);color:var(--ink);padding:.35rem .5rem}
+dialog{background:#12202a;color:#e8eff3;border:1px solid var(--gold);border-radius:6px;padding:0;max-width:92vw;width:380px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog form{background:none;border:0;display:grid;gap:.6rem;padding:1rem}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}td.date{white-space:nowrap}.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-bottom:.75rem}.tile{background:var(--card);border:1px solid var(--line);padding:.6rem}.tile b{display:block;font-size:1.25rem}.tile span{color:var(--steel);font-size:.85rem}tr.total td{font-weight:700;border-top:2px solid var(--line)}.toolbar label{flex-direction:row;align-items:center}.toolbar label input{width:6rem}.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:.6rem 0}
+.dow{color:var(--steel);font-size:.8rem;text-align:center}
+.cell{background:var(--card);border:1px solid var(--line);min-height:76px;padding:.25rem;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cell.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.cell.blank{background:transparent;border-color:transparent}
+.dn{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}
+.dn button{padding:0 .4rem;font-size:.8rem;line-height:1.3}
+.cb{font:inherit;font-size:.72rem;text-align:left;padding:1px 4px;border-radius:2px;border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-weight:500}
+.cb.minor{background:var(--teal);color:#06211f}.cb.major{background:var(--red);color:#2a0600}
+.cb.done{opacity:.5;text-decoration:line-through}
+.daytitle{margin:.8rem 0 .5rem;font-size:1.15rem}
+.mhead{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+@media (max-width:600px){.cell{min-height:58px}.cb{font-size:.65rem}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand">
+    <h1 id="title" contenteditable="true" spellcheck="false" title="Click to edit">Wearline SpaceShip</h1>
+    <p class="sub" id="subtitle" contenteditable="true" spellcheck="false" title="Click to edit">Mission readiness by hours left, not by guesswork.</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="alarms">Alarm schedule <span class="badge" id="badge-alarms"></span></button>
+    <button class="tab" role="tab" data-tab="day">Today</button>
+    <button class="tab" role="tab" data-tab="week">Week overview <span class="badge" id="badge-week"></span></button>
+    <button class="tab" role="tab" data-tab="month">Month plan</button>
+    <button class="tab" role="tab" data-tab="fleet">Fleet and parts</button>
+    <button class="tab" role="tab" data-tab="history">History and logs</button>
+    <button class="tab" role="tab" data-tab="costs">Service costs</button>
+  </nav>
+  <div class="tools">
+    <button id="photo" class="ghost">View photo</button>
+    <button id="notify" class="ghost">Notifications</button>
+    <button id="test" class="ghost">Test alarm</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section id="tab-alarms" aria-labelledby="h-alarms">
+    <h2 id="h-alarms">Alarm schedule</h2>
+    <div class="buckets" id="buckets"></div>
+  </section>
+
+  <section id="tab-day" aria-labelledby="h-day" hidden>
+    <h2 id="h-day">Today's work</h2>
+    <div id="day"></div>
+  </section>
+
+  <section id="tab-month" aria-labelledby="h-month" hidden>
+    <h2 id="h-month">Month plan <span class="muted" id="month-sum"></span></h2>
+    <div id="month"></div>
+  </section>
+
+  <section id="tab-week" aria-labelledby="h-week" hidden>
+    <h2 id="h-week">Week overview <span class="muted" id="week-count"></span></h2>
+    <div class="two" id="week"></div>
+  </section>
+
+  <section id="tab-fleet" aria-labelledby="h-fleet" hidden>
+    <h2 id="h-fleet">Fleet and parts</h2>
+    <div class="forms">
+      <form id="plane-form">
+        <h3>Add spaceship</h3>
+        <label>Vehicle ID <input name="reg" required placeholder="WLR-2"></label>
+        <label>Type <input name="model" required placeholder="Heavy-lift rocket"></label>
+        <label>Mission time (h) <input name="hours" type="number" min="0" step="0.1" value="0" required></label>
+        <label>Machine time (h) <input name="skin" type="number" min="0" step="0.1" placeholder="Same as mission time"></label>
+        <button>Add spaceship</button>
+      </form>
+      <form id="part-form">
+        <h3>Add part or machine</h3>
+        <label>Spaceship <select name="plane" required></select></label>
+        <label>Name <input name="name" required placeholder="Main brake assembly"></label>
+        <label>System or area <input name="system" list="systems" required placeholder="Wings"></label><datalist id="systems"></datalist>
+        <label>Action <select name="action"><option>Maintain</option><option>Replace</option></select></label>
+        <label>Counts by <select name="clock"><option value="flight">Mission time</option><option value="skin">Machine time</option></select></label>
+        <label>Service interval (hours) <input name="interval" type="number" min="1" step="1" required value="100"></label>
+        <label>Hours left now <input name="left" type="number" step="0.1" placeholder="Full interval"></label>
+        <button>Add part</button>
+      </form>
+    </div>
+    <div id="fleet"></div>
+  </section>
+  <section id="tab-history" aria-labelledby="h-history" hidden>
+    <h2 id="h-history">History and logs <span class="muted" id="log-count"></span></h2>
+    <div class="plane">
+      <div class="toolbar">
+        <input id="log-q" type="search" placeholder="Search the log" aria-label="Search the log">
+        <button data-act="add-log">Add entry</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Spaceship</th><th>Type</th><th>Details</th><th></th></tr></thead>
+      <tbody id="log"></tbody></table></div>
+    </div>
+  </section>
+  <section id="tab-costs" aria-labelledby="h-costs" hidden>
+    <h2 id="h-costs">Service costs <span class="muted" id="cost-count"></span></h2>
+    <div class="sum" id="cost-sum"></div>
+    <div class="plane">
+      <div class="toolbar">
+        <label>Currency <input id="currency" size="5"></label>
+        <label>Default hourly rate <input id="rate" type="number" min="0" step="any"></label>
+        <input id="cost-q" type="search" placeholder="Search costs" aria-label="Search costs">
+        <button data-act="add-cost">Add cost</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Spaceship</th><th>Part or service</th><th>Labor</th><th>Parts</th><th>Other</th><th>Total</th><th></th></tr></thead>
+      <tbody id="costs"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<dialog id="dlg"><form id="dlg-form"></form></dialog>
+<footer>Click the title or subtitle to edit them. Data stays in your browser (localStorage). Mission time = hours in flight; machine time = total hours the machine has run. Each part counts by one of them.</footer>
+<script>
+'use strict';
+const KEY = 'wearline-rocketship-v1';
+const SYSTEMS = ["Attitude control", "Avionics", "Booster engines", "Communications", "Crew cabin", "Cryogenics", "Docking and capsule", "Electrical power", "Fairing and payload", "General", "Ground support", "Guidance and navigation", "Hydraulics and actuators", "Instruments", "Landing systems", "Life support", "Main engines", "Other", "Pressurization", "Propellant feed", "Propellant tanks", "Stage separation", "Structure", "Thermal control", "Thermal protection", "Upper stage engine"];
+const STANDARD = ["Main engines|Igniters|R|100", "Main engines|Turbopump|R|600", "Main engines|Turbopump bearings|M|300", "Main engines|Combustion chamber inspection|M|200", "Main engines|Injector plate|M|400", "Main engines|Nozzle and nozzle extension|M|300", "Main engines|Nozzle coolant tubes|M|500", "Main engines|Gimbal actuators|M|300", "Main engines|Gimbal bearings|M|600", "Main engines|Engine controller|M|1000", "Main engines|Fuel pump seals|R|300", "Main engines|Oxidizer pump seals|R|300", "Main engines|Engine mount struts|M|600", "Main engines|Boroscope inspection|M|100", "Main engines|Engine start cartridge|R|50", "Main engines|Gas generator|M|400", "Booster engines|Booster igniters|R|100", "Booster engines|Booster turbopump|R|500", "Booster engines|Booster nozzle|M|300", "Booster engines|Booster gimbal|M|300", "Booster engines|Booster engine controller|M|800", "Booster engines|Booster thrust frame|M|600|S", "Booster engines|Booster engine heat shields|R|400", "Upper stage engine|Vacuum engine igniter|R|100", "Upper stage engine|Vacuum nozzle extension|M|300", "Upper stage engine|Restart valves|M|200", "Upper stage engine|Upper stage turbopump|R|500", "Upper stage engine|Upper stage gimbal|M|300", "Upper stage engine|Engine controller upper stage|M|800", "Propellant tanks|Fuel tank inspection|M|300|S", "Propellant tanks|Oxidizer tank inspection|M|300|S", "Propellant tanks|Tank welds|M|600|S", "Propellant tanks|Tank insulation|M|500|S", "Propellant tanks|Tank domes|M|1000|S", "Propellant tanks|Baffles and anti-slosh|M|600", "Propellant tanks|Tank level sensors|M|300", "Propellant tanks|Tank vent valves|M|300", "Propellant tanks|Common bulkhead|M|800|S", "Propellant feed|Main fuel valve|R|400", "Propellant feed|Main oxidizer valve|R|400", "Propellant feed|Feed lines and bellows|M|300", "Propellant feed|Fill and drain valves|M|200", "Propellant feed|Prevalves|R|600", "Propellant feed|Check valves|R|800", "Propellant feed|Flow meters|M|600", "Propellant feed|Propellant filters|R|200", "Propellant feed|Disconnect couplings|R|300", "Propellant feed|Cross-feed lines|M|500", "Pressurization|Helium bottles|M|300", "Pressurization|Helium regulator|R|500", "Pressurization|Pressurant filter|R|100", "Pressurization|Pressure relief valves|R|600", "Pressurization|Nitrogen purge system|M|300", "Pressurization|Autogenous pressurization lines|M|500", "Pressurization|Pressure transducers|M|400", "Cryogenics|Cryo insulation foam|M|500|S", "Cryogenics|Boil-off valves|M|300", "Cryogenics|Chilldown lines|M|400", "Cryogenics|Cold helium heat exchanger|M|600", "Cryogenics|Cryogenic seals|R|300", "Cryogenics|Frost and ice inspection|M|50", "Thermal protection|Heat shield tiles|M|50", "Thermal protection|Ablative shield|M|200", "Thermal protection|Tile adhesive and gap fillers|M|300", "Thermal protection|Heat shield blankets|M|300", "Thermal protection|Nose cap|M|200", "Thermal protection|Engine bay insulation|M|400", "Thermal protection|Base heat shield|M|300", "Structure|Skin panels inspection|M|400|S", "Structure|Frames and stringers|M|800|S", "Structure|Weld and rivet inspection|M|500|S", "Structure|Corrosion check|M|300|S", "Structure|Thrust structure|M|600|S", "Structure|Attach points and fittings|M|500|S", "Structure|Access panels and seals|R|600|S", "Structure|Strain gauges|M|800", "Structure|Paint and sealing|M|1500|S", "Stage separation|Separation pyro bolts|R|1|S", "Stage separation|Separation pushers|R|100", "Stage separation|Interstage separation springs|M|200", "Stage separation|Separation sensors|M|300", "Stage separation|Pyro control unit|M|300", "Stage separation|Interstage structure|M|500|S", "Stage separation|Umbilical release|M|200", "Fairing and payload|Fairing halves|M|300", "Fairing and payload|Fairing separation system|M|200", "Fairing and payload|Fairing acoustic blankets|R|400", "Fairing and payload|Payload adapter|M|300", "Fairing and payload|Payload release mechanism|M|200", "Fairing and payload|Payload clamp band|M|300", "Fairing and payload|Payload bay cleanliness|M|100", "Fairing and payload|Payload bay environment control|M|300", "Docking and capsule|Docking mechanism|M|200", "Docking and capsule|Docking seals|R|300", "Docking and capsule|Docking sensors and cameras|M|300", "Docking and capsule|Capsule hatch|M|200", "Docking and capsule|Hatch seals|R|300", "Docking and capsule|Capsule windows|M|300", "Docking and capsule|Capsule heat shield|M|100", "Docking and capsule|Capsule structure|M|500|S", "Docking and capsule|Berthing ring|M|400", "Landing systems|Landing leg actuators|M|75", "Landing systems|Landing leg locks|M|100", "Landing systems|Landing leg crush cores|R|1", "Landing systems|Grid fins|M|100", "Landing systems|Grid fin actuators|M|200", "Landing systems|Landing radar and lidar|M|300", "Landing systems|Landing engine relight valves|M|200", "Landing systems|Parachute system|M|200", "Landing systems|Parachute packing|R|300", "Landing systems|Drogue release|M|200", "Landing systems|Airbag or retro rockets|R|1", "Attitude control|RCS thruster valves|M|200", "Attitude control|RCS thrusters|R|500", "Attitude control|RCS propellant tanks|M|400", "Attitude control|RCS propellant lines|M|300", "Attitude control|Cold gas thrusters|M|300", "Attitude control|Reaction wheels|M|1000", "Attitude control|Control moment gyros|M|1200", "Attitude control|Star tracker|M|800", "Attitude control|Sun sensors|M|1000", "Attitude control|Horizon sensors|M|1000", "Attitude control|Thrust vector control actuators|M|300", "Guidance and navigation|Inertial measurement unit|M|600", "Guidance and navigation|Gyroscopes|M|800", "Guidance and navigation|Accelerometers|M|800", "Guidance and navigation|GPS receiver|M|600", "Guidance and navigation|Navigation computer|M|1000", "Guidance and navigation|Radar altimeter|M|600", "Guidance and navigation|Flight termination system|M|50", "Guidance and navigation|Flight termination batteries|R|200", "Guidance and navigation|Range safety receivers|M|100", "Avionics|Flight computer|M|1000", "Avionics|Flight software check|M|500", "Avionics|Data bus and wiring harness|M|600", "Avionics|Backup computer|M|1000", "Avionics|Cockpit and cabin displays|M|800", "Avionics|Sensor suite|M|400", "Avionics|Watchdog timers|M|600", "Avionics|Black box data recorder|M|600", "Avionics|Engine and valve controllers|M|500", "Communications|S-band transmitter|M|600", "Communications|X-band transmitter|M|600", "Communications|Antennas|M|500", "Communications|Telemetry unit|M|400", "Communications|Transponder|M|800", "Communications|Command receiver|M|600", "Communications|Voice communication|M|400", "Communications|Ground link test|M|100", "Communications|Relay satellite link|M|600", "Electrical power|Main battery|R|500", "Electrical power|Backup battery|R|600", "Electrical power|Solar arrays|M|600", "Electrical power|Array deployment mechanism|M|400", "Electrical power|Power distribution unit|M|600", "Electrical power|Fuel cells|M|500", "Electrical power|Power converters|M|800", "Electrical power|Circuit breakers and fuses|M|800", "Electrical power|Ground power connectors|M|200", "Electrical power|Wiring and connectors|M|600", "Electrical power|Charge controller|M|600", "Life support|CO2 scrubber cartridge|R|300", "Life support|Oxygen tanks|M|200", "Life support|Oxygen regulators|M|300", "Life support|Water tanks|M|300", "Life support|Water filters|R|300", "Life support|Cabin pressure sensors|M|300", "Life support|Cabin pressure relief valve|R|600", "Life support|Air circulation fans|R|1000", "Life support|Humidity control|M|300", "Life support|Trace contaminant filter|R|400", "Life support|Waste management|M|200", "Life support|Smoke and fire detectors|M|200", "Life support|Fire suppression|M|400", "Life support|Emergency oxygen masks|M|300", "Crew cabin|Crew seats and harnesses|M|300|S", "Crew cabin|Seat shock absorbers|R|600", "Crew cabin|Spacesuits|M|200", "Crew cabin|Suit connectors|M|200", "Crew cabin|Escape system|M|100", "Crew cabin|Launch abort motors|R|200", "Crew cabin|Cabin controls and switches|M|600", "Crew cabin|Cabin lighting|M|600", "Crew cabin|Emergency kit|M|200", "Crew cabin|Food and water stores|M|100", "Thermal control|Radiators|M|600", "Thermal control|Coolant pumps|R|800", "Thermal control|Coolant loops|M|400", "Thermal control|Heat exchangers|M|600", "Thermal control|Coolant fluid|R|600", "Thermal control|Thermal sensors|M|800", "Thermal control|Heaters and thermostats|M|600", "Thermal control|Multi-layer insulation|M|800|S", "Thermal control|Louvers|M|800", "Hydraulics and actuators|Hydraulic fluid level|M|50", "Hydraulics and actuators|Hydraulic filter|R|100", "Hydraulics and actuators|Hydraulic pump|R|800", "Hydraulics and actuators|Accumulators|M|300", "Hydraulics and actuators|Actuator seals|R|500", "Hydraulics and actuators|Electro-mechanical actuators|M|600", "Hydraulics and actuators|Hoses and fittings|M|300", "Ground support|Launch clamps|M|100", "Ground support|Umbilical connectors|R|100", "Ground support|Fuel loading hoses|R|200", "Ground support|Holddown release|M|100", "Ground support|Flame trench inspection|M|50", "Ground support|Lightning protection|M|200", "Ground support|Transporter-erector|M|300", "Ground support|Pad sound suppression|M|200", "Ground support|Ground checkout equipment|M|200", "Instruments|Pressure sensors|M|400", "Instruments|Temperature sensors|M|400", "Instruments|Flow sensors|M|500", "Instruments|Vibration sensors|M|500", "Instruments|Cameras and onboard video|M|600", "Instruments|Radiation sensors|M|800", "Instruments|Load cells|M|800", "General|Pre-launch inspection|M|50", "General|Post-flight inspection|M|100", "General|Wash and decontamination|M|100", "General|Leak check|M|50", "General|Full overhaul|M|2000", "General|Software update and backup|M|500", "General|Documentation and checklists|M|500", "General|Spare parts audit|M|500", "General|Crew training refresh|M|500"];
+const BUCKETS = [
+  {id:'2h',  label:'Within 2 h',  max:2,  color:'var(--red)'},
+  {id:'8h',  label:'Within 8 h',  max:8,  color:'var(--amber)'},
+  {id:'24h', label:'Within 24 h', max:24, color:'var(--blue)'},
+  {id:'48h', label:'Within 48 h', max:48, color:'var(--teal)'},
+  {id:'80h', label:'Within 80 h', max:80, color:'#b48ad9'}
+];
+const WEEK_H = 168;
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => Math.round(v * 10) / 10;
+
+function seed() {
+  const p = uid();
+  const part = (name, system, action, interval, left) => ({id:uid(), planeId:p, name, system, action, interval, last:480 + left - interval});
+  return {
+    planes: [{id:p, reg:'WLR-1', model:'Heavy-lift rocket', hours:480}],
+    parts: [
+      part('Engine igniter check','Main engines','Maintain',100,-10),
+      part('Main engine turbopump','Main engines','Replace',600,1),
+      part('Helium pressurant filter','Pressurization','Replace',100,5),
+      part('Heat shield tile inspection','Thermal protection','Maintain',50,15),
+      part('Landing leg actuator','Landing systems','Maintain',75,45),
+      part('Propellant feed valve','Propellant feed','Replace',400,120),
+      part('CO2 scrubber cartridge','Life support','Replace',300,110),
+      part('Main battery','Electrical power','Replace',500,140),
+      part('Flight software check','Avionics','Maintain',1000,920)
+    ]
+  };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.planes && s.parts) return s; } catch (e) {}
+  return seed();
+}
+const money = n => (Math.round(n * 100) / 100).toLocaleString(undefined, {maximumFractionDigits:2}) + ' ' + state.currency;
+const laborCost = c => (c.laborH || 0) * (c.rate || 0);
+const costTotal = c => laborCost(c) + (c.partsCost || 0) + (c.other || 0);
+function renderCosts() {
+  const q = ($('#cost-q').value || '').toLowerCase();
+  const list = state.costs.filter(c => !q || [c.ts, c.reg, c.part, c.parts, c.note].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => b.ts.localeCompare(a.ts));
+  const sum = k => list.reduce((s, c) => s + k(c), 0);
+  $('#cost-count').textContent = `${list.length} of ${state.costs.length} entries`;
+  $('#cost-sum').innerHTML = [['Total', sum(costTotal)], ['Labor', sum(laborCost)], ['Parts', sum(c => c.partsCost || 0)], ['Other', sum(c => c.other || 0)]]
+    .map(([l, v]) => `<div class="tile"><span>${l}</span><b>${money(v)}</b></div>`).join('')
+    + `<div class="tile"><span>Labor hours</span><b>${num(sum(c => c.laborH || 0))} h</b></div>`;
+  $('#costs').innerHTML = list.map(c => `<tr><td class="num date">${esc(c.ts)}</td><td>${esc(c.reg)}</td>
+    <td>${esc(c.part)}${c.parts ? `<div class="meta">Parts: ${esc(c.parts)}</div>` : ''}${c.note ? `<div class="meta">${esc(c.note)}</div>` : ''}</td>
+    <td class="num">${num(c.laborH || 0)} h × ${num(c.rate || 0)}<div class="meta">${money(laborCost(c))}</div></td>
+    <td class="num">${money(c.partsCost || 0)}</td><td class="num">${money(c.other || 0)}</td><td class="num"><b>${money(costTotal(c))}</b></td>
+    <td class="acts"><button class="small ghost" data-act="edit-cost" data-id="${c.id}">Edit</button>
+    <button class="small danger" data-act="del-cost" data-id="${c.id}">Delete</button></td></tr>`).join('')
+    + (list.length ? `<tr class="total"><td colspan="6">Total (${list.length})</td><td class="num">${money(sum(costTotal))}</td><td></td></tr>`
+    : '<tr><td colspan="8" class="empty">No costs yet. Fill in cost fields when you mark a part done, or use Add cost.</td></tr>');
+}
+function costDialog(c, isNew) {
+  openDialog(isNew ? 'Add cost' : 'Edit cost', [
+    {k:'ts',label:'Date',type:'date',value:c.ts},
+    {k:'reg',label:'Spaceship',value:c.reg},
+    {k:'part',label:'Part or service',value:c.part},
+    {k:'parts',label:'Parts used (names)',value:c.parts || '',opt:1},
+    {k:'laborH',label:'Labor time (hours)',type:'number',value:c.laborH || 0,opt:1},
+    {k:'rate',label:'Hourly rate',type:'number',value:c.rate || 0,opt:1},
+    {k:'partsCost',label:'Cost of all parts',type:'number',value:c.partsCost || 0,opt:1},
+    {k:'other',label:'Other costs',type:'number',value:c.other || 0,opt:1},
+    {k:'note',label:'Note',value:c.note || '',opt:1}],
+    v => { Object.assign(c, {ts:v.ts, reg:v.reg.trim(), part:v.part.trim(), parts:v.parts.trim(), note:v.note.trim(),
+      laborH:parseFloat(v.laborH) || 0, rate:parseFloat(v.rate) || 0, partsCost:parseFloat(v.partsCost) || 0, other:parseFloat(v.other) || 0});
+      if (isNew) state.costs.push(c); });
+}
+const nowStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const todayStr = () => nowStr().slice(0, 10);
+const shiftDate = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const SIZES = ['Minor', 'Major'], MATS = ['Not needed', 'To order', 'Ordered', 'In stock'];
+let viewDay = todayStr(), viewMonth = todayStr().slice(0, 7);
+function planDialog(t, isNew) {
+  openDialog(isNew ? 'Add work' : 'Edit work', [
+    {k:'date',label:'Date',type:'date',value:t.date},
+    {k:'reg',label:'Spaceship',value:t.reg},
+    {k:'title',label:'Work (service or repair)',value:t.title},
+    {k:'size',label:'Size',value:t.size,options:SIZES},
+    {k:'hours',label:'Estimated labor time (hours)',type:'number',value:t.hours || 0,opt:1},
+    {k:'material',label:'Material needed',value:t.material || '',opt:1},
+    {k:'mat',label:'Material status',value:t.mat,options:MATS},
+    {k:'notes',label:'Notes',value:t.notes || '',opt:1}],
+    v => { Object.assign(t, {date:v.date, reg:v.reg.trim(), title:v.title.trim(), size:v.size, hours:parseFloat(v.hours) || 0,
+      material:v.material.trim(), mat:v.mat, notes:v.notes.trim()}); if (isNew) state.plan.push(t); });
+}
+function taskHtml(t) {
+  const done = t.status === 'Done';
+  return `<div class="item"><div class="row"><strong${done ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${esc(t.title)}<span class="chip ${t.size === 'Major' ? 'replace' : 'maintain'}">${t.size}</span></strong><span>${num(t.hours || 0)} h</span></div>
+    <div class="meta">${esc(t.reg)} · ${esc(t.date)}${t.material ? ' · Material: ' + esc(t.material) + ' (' + t.mat + ')' : ''}</div>
+    ${t.notes ? `<div class="meta">${esc(t.notes)}</div>` : ''}
+    <div class="btns"><button class="small" data-act="plan-toggle" data-id="${t.id}">${done ? 'Reopen' : 'Mark done'}</button>
+    <button class="small ghost" data-act="plan-edit" data-id="${t.id}">Edit</button>
+    <button class="small danger" data-act="plan-del" data-id="${t.id}">Delete</button></div></div>`;
+}
+function renderDay() {
+  const isToday = viewDay === todayStr();
+  const day = state.plan.filter(t => t.date === viewDay).sort((a, b) => (a.status === 'Done') - (b.status === 'Done'));
+  const overdue = isToday ? state.plan.filter(t => t.date < viewDay && t.status !== 'Done').sort((a, b) => a.date.localeCompare(b.date)) : [];
+  const open = new Set(state.plan.filter(t => t.status !== 'Done' && t.partId).map(t => t.partId));
+  const sugg = isToday ? state.parts.filter(p => plane(p.planeId) && left(p) <= 24 && !open.has(p.id)).sort((a, b) => left(a) - left(b)) : [];
+  const hrs = day.reduce((s, t) => s + (t.hours || 0), 0);
+  const label = new Date(viewDay + 'T12:00:00').toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  $('#day').innerHTML = `<div class="toolbar"><button class="ghost" data-act="day-prev">Previous day</button>
+    <input type="date" id="day-pick" value="${viewDay}" aria-label="Pick a day"><button class="ghost" data-act="day-next">Next day</button>
+    <button class="ghost" data-act="day-today">Today</button><button data-act="plan-add" data-date="${viewDay}">Add work</button></div>
+    <h3 class="daytitle">${esc(label)}</h3>
+    <div class="two"><div class="col"><h3>Work for this day (${day.length} · ${num(hrs)} h)</h3>${day.map(taskHtml).join('') || '<p class="empty">Nothing planned. Use Add work.</p>'}</div>
+    ${isToday ? `<div class="col"><h3>Overdue from earlier days (${overdue.length})</h3>${overdue.map(taskHtml).join('') || '<p class="empty">Nothing overdue.</p>'}</div>
+    <div class="col"><h3>Due within 24 h from the alarm schedule (${sugg.length})</h3>${sugg.map(p => `<div class="item"><div class="row"><strong>${esc(p.name)}<span class="chip ${p.action.toLowerCase()}">${esc(p.action)}</span></strong><span>${timeText(left(p))}</span></div>
+      <div class="meta">${esc(plane(p.planeId).reg)} · ${esc(p.system)}</div><div class="btns"><button class="small" data-act="plan-suggest" data-id="${p.id}">Add to today</button></div></div>`).join('') || '<p class="empty">Nothing due soon.</p>'}</div>` : ''}</div>`;
+}
+function renderMonth() {
+  const [y, m] = viewMonth.split('-').map(Number);
+  const first = new Date(y, m - 1, 1), offset = (first.getDay() + 6) % 7, n = new Date(y, m, 0).getDate();
+  const tasks = state.plan.filter(t => t.date.startsWith(viewMonth)).sort((a, b) => a.date.localeCompare(b.date));
+  const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="dow">${d}</div>`).join('');
+  let cells = '<div class="cell blank"></div>'.repeat(offset);
+  for (let d = 1; d <= n; d++) {
+    const ds = `${viewMonth}-${String(d).padStart(2, '0')}`;
+    cells += `<div class="cell${ds === todayStr() ? ' today' : ''}"><div class="dn"><span>${d}</span><button class="small" data-act="plan-add" data-date="${ds}" aria-label="Add work on ${ds}">+</button></div>`
+      + tasks.filter(t => t.date === ds).map(t => `<button class="cb ${t.size.toLowerCase()}${t.status === 'Done' ? ' done' : ''}" data-act="plan-edit" data-id="${t.id}" title="${esc(t.reg + ': ' + t.title)}">${esc(t.title)}</button>`).join('') + '</div>';
+  }
+  const mats = tasks.filter(t => t.material && t.mat !== 'Not needed');
+  const toOrder = mats.filter(t => t.mat === 'To order').length;
+  $('#month-sum').textContent = `${tasks.filter(t => t.size === 'Major').length} major, ${tasks.filter(t => t.size === 'Minor').length} minor, ${num(tasks.reduce((s, t) => s + (t.hours || 0), 0))} h planned`;
+  const label = first.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  $('#month').innerHTML = `<div class="mhead"><button class="ghost" data-act="month-prev">Previous</button><h3 style="margin:0;min-width:10rem;text-align:center">${esc(label)}</h3>
+    <button class="ghost" data-act="month-next">Next</button><button data-act="plan-add" data-date="${viewMonth}-01">Add work</button></div>
+    <div class="cal">${dows}${cells}</div>
+    <div class="plane"><h3>Material planning (${mats.length} items, ${toOrder} to order)</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Work</th><th>Spaceship</th><th>Material</th><th>Status</th><th></th></tr></thead><tbody>
+    ${mats.map(t => `<tr><td class="num date">${esc(t.date)}</td><td>${esc(t.title)}<span class="chip ${t.size === 'Major' ? 'replace' : 'maintain'}">${t.size}</span></td><td>${esc(t.reg)}</td><td>${esc(t.material)}</td><td>${esc(t.mat)}</td>
+    <td class="acts"><button class="small" data-act="plan-mat" data-id="${t.id}">Next status</button><button class="small ghost" data-act="plan-edit" data-id="${t.id}">Edit</button></td></tr>`).join('')
+    || '<tr><td colspan="6" class="empty">No material planned this month. Add material to a work item.</td></tr>'}</tbody></table></div></div>`;
+}
+const LOG_TYPES = ['Service done','Mission hours','Part added','Part removed','Note','Other'];
+function addLog(reg, type, text) { state.log.push({id:uid(), ts:nowStr(), reg, type, text}); }
+function renderLog() {
+  const q = ($('#log-q').value || '').toLowerCase();
+  const list = state.log.filter(l => !q || (l.reg + ' ' + l.type + ' ' + l.text + ' ' + l.ts).toLowerCase().includes(q))
+    .sort((a, b) => b.ts.localeCompare(a.ts));
+  $('#log-count').textContent = `${list.length} of ${state.log.length} entries`;
+  $('#log').innerHTML = list.map(l => `<tr><td class="num date">${esc(l.ts.replace('T', ' '))}</td><td>${esc(l.reg)}</td><td>${esc(l.type)}</td><td>${esc(l.text)}</td>
+    <td class="acts"><button class="small ghost" data-act="edit-log" data-id="${l.id}">Edit</button>
+    <button class="small danger" data-act="del-log" data-id="${l.id}">Delete</button></td></tr>`).join('')
+    || '<tr><td colspan="5" class="empty">No entries yet. Mark a part done or log hours and it shows up here.</td></tr>';
+}
+function logDialog(entry, isNew) {
+  const e = entry;
+  openDialog(isNew ? 'Add log entry' : 'Edit log entry', [
+    {k:'ts',label:'Date and time',type:'datetime-local',value:e.ts},
+    {k:'reg',label:'Spaceship',value:e.reg},
+    {k:'type',label:'Type',value:e.type,options:LOG_TYPES},
+    {k:'text',label:'Details',value:e.text}],
+    v => { e.ts = v.ts; e.reg = v.reg.trim(); e.type = v.type; e.text = v.text.trim(); if (isNew) state.log.push(e); });
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+let state = load();
+state.log = state.log || [];
+state.costs = state.costs || [];
+state.plan = state.plan || [];
+state.currency = state.currency || 'SEK';
+state.rate = state.rate || 0;
+state.planes.forEach(p => { if (p.skin == null) p.skin = p.hours; });
+const nowOf = (pl, c) => c === 'skin' ? pl.skin : pl.hours;
+const clockName = c => c === 'skin' ? 'Machine time' : 'Mission time';
+let alerted = new Set();
+let alerted80 = new Set();
+let silenced = false;
+let audio;
+
+const plane = id => state.planes.find(p => p.id === id);
+const left = p => { const pl = plane(p.planeId); return pl ? p.last + p.interval - nowOf(pl, p.clock) : Infinity; };
+const used = p => Math.min(100, Math.max(0, 100 - (left(p) / p.interval) * 100));
+const timeText = h => h <= 0 ? `Overdue ${num(-h)} h` : `${num(h)} h left`;
+const bucketOf = h => BUCKETS.find(b => h <= b.max);
+
+function beep(times, freq) {
+  try {
+    audio = audio || new AudioContext();
+    for (let i = 0; i < times; i++) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .35;
+      o.frequency.value = freq; g.gain.value = .15;
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .2);
+    }
+  } catch (e) {}
+}
+function notify(text) {
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Wearline SpaceShip', {body:text}); } catch (e) {}
+}
+
+function itemHtml(p, withDone = true) {
+  const pl = plane(p.planeId), h = left(p), b = bucketOf(h);
+  return `<div class="item">
+    <div class="row"><strong>${esc(p.name)}<span class="chip ${p.action.toLowerCase()}">${esc(p.action)}</span></strong>
+      <span style="color:${b ? b.color : 'inherit'}">${timeText(h)}</span></div>
+    <div class="meta">${esc(pl.reg)} · ${esc(p.system)} · ${clockName(p.clock)}</div>
+    <div class="bar" style="--c:${b ? b.color : 'var(--grey)'}"><i style="width:${used(p)}%"></i></div>
+    <div class="btns"><button class="small" data-act="done" data-id="${p.id}">Mark done</button><button class="small ghost" data-act="edit-part" data-id="${p.id}">Edit</button></div>
+  </div>`;
+}
+
+function render() {
+  const parts = state.parts.filter(p => plane(p.planeId));
+  // Alarm buckets (each part appears in its tightest bucket only)
+  $('#buckets').innerHTML = BUCKETS.map(b => {
+    const prev = BUCKETS[BUCKETS.indexOf(b) - 1];
+    const list = parts.filter(p => { const h = left(p); return h <= b.max && (!prev || h > prev.max); })
+      .sort((x, y) => left(x) - left(y));
+    return `<div class="bucket" style="--c:${b.color}"><h3>${b.label}<span class="n">${list.length}</span></h3>
+      ${list.map(p => itemHtml(p)).join('') || '<p class="empty">Nothing due.</p>'}</div>`;
+  }).join('');
+
+  // Week overview
+  const week = parts.filter(p => left(p) <= WEEK_H).sort((a, b) => left(a) - left(b));
+  $('#week-count').textContent = `${week.length} item${week.length === 1 ? '' : 's'} due within 7 days of operation (168 h)`;
+  const col = (title, act) => {
+    const l = week.filter(p => p.action === act);
+    return `<div class="col"><h3>${title} (${l.length})</h3>${l.map(p => itemHtml(p)).join('') || '<p class="empty">Nothing this week.</p>'}</div>`;
+  };
+  $('#week').innerHTML = col('To replace', 'Replace') + col('To maintain', 'Maintain');
+
+  // Fleet
+  $('#fleet').innerHTML = state.planes.map(pl => {
+    const mine = parts.filter(p => p.planeId === pl.id);
+    const systems = [...new Set(mine.map(p => p.system))].sort();
+    const rows = systems.map(s => {
+      const list = mine.filter(p => p.system === s).sort((a, b) => left(a) - left(b));
+      return `<tr class="grp"><th colspan="5">${esc(s)} (${list.length})</th></tr>` + list.map(p => `
+        <tr><td>${esc(p.name)}</td><td>${esc(p.action)}</td><td class="num">${p.interval} h</td><td class="num">${timeText(left(p))}</td>
+        <td class="acts"><button class="small" data-act="done" data-id="${p.id}">Done</button>
+        <button class="small ghost" data-act="edit-part" data-id="${p.id}">Edit</button>
+        <button class="small ghost" data-act="dup-part" data-id="${p.id}">Copy</button>
+        <button class="small danger" data-act="del-part" data-id="${p.id}">Remove</button></td></tr>`).join('');
+    }).join('');
+    return `<div class="plane"><div class="plane-head">
+      <h3>${esc(pl.reg)} <span class="muted">${esc(pl.model)} · mission ${num(pl.hours)} h · machine ${num(pl.skin)} h · ${mine.length} parts</span></h3>
+      <div class="log"><input type="number" min="0" step="0.1" placeholder="Mission h" aria-label="Mission hours to add for ${esc(pl.reg)}" id="log-${pl.id}"><input type="number" min="0" step="0.1" placeholder="Machine h" aria-label="Machine hours to add for ${esc(pl.reg)}" id="logs-${pl.id}">
+      <button class="small" data-act="log" data-id="${pl.id}">Log hours</button>
+      <button class="small ghost" data-act="edit-plane" data-id="${pl.id}">Edit spaceship</button>
+      <button class="small ghost" data-act="template" data-id="${pl.id}">Add standard parts</button>
+      <button class="small danger" data-act="del-plane" data-id="${pl.id}">Remove spaceship</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Part</th><th>Action</th><th>Interval</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="empty">No parts yet. Add parts above or use "Add standard parts".</td></tr>'}</tbody></table></div></div>`;
+  }).join('') || '<p class="empty">Add your first spaceship to start tracking.</p>';
+
+  $('#part-form [name=plane]').innerHTML = state.planes.map(p => `<option value="${p.id}">${esc(p.reg)}</option>`).join('');
+  renderLog(); renderCosts(); renderDay(); renderMonth();
+  const nUrgent=parts.filter(p=>left(p)<=2).length;
+  $('#badge-alarms').textContent=nUrgent||'';
+  $('#badge-week').textContent=week.length||'';
+  checkAlarms(parts);
+}
+
+function checkAlarms(parts) {
+  const urgent = parts.filter(p => left(p) <= 2);
+  const soon = parts.filter(p => left(p) > 2 && left(p) <= 8);
+  const ids = new Set(urgent.map(p => p.id));
+  alerted.forEach(id => { if (!ids.has(id)) alerted.delete(id); });
+  const fresh = urgent.filter(p => !alerted.has(p.id));
+  if (fresh.length) {
+    fresh.forEach(p => alerted.add(p.id));
+    silenced = false;
+    beep(3, 880);
+    notify(`${fresh.length} task(s) due within 2 h: ${fresh.map(p => p.name).join(', ')}`);
+  }
+  const near = parts.filter(p => left(p) > 2 && left(p) <= 80), nids = new Set(near.map(p => p.id));
+  alerted80.forEach(id => { if (!nids.has(id) && !ids.has(id)) alerted80.delete(id); });
+  const fresh80 = near.filter(p => !alerted80.has(p.id));
+  if (fresh80.length) {
+    fresh80.forEach(p => alerted80.add(p.id));
+    beep(1, 660);
+    notify(`${fresh80.length} task(s) now due within 80 h: ${fresh80.slice(0, 5).map(p => p.name).join(', ')}${fresh80.length > 5 ? '...' : ''}`);
+  }
+  const b = $('#banner');
+  b.hidden = urgent.length === 0;
+  if (urgent.length) {
+    b.innerHTML = `<span>ALARM: ${urgent.length} task${urgent.length > 1 ? 's' : ''} due within 2 h. ${soon.length ? soon.length + ' more within 8 h.' : ''}</span>
+      <button id="silence">${silenced ? 'Silenced' : 'Silence'}</button>`;
+  }
+}
+
+// Events
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'silence') { silenced = true; t.textContent = 'Silenced'; return; }
+  if (t.id === 'photo') { const on = document.body.classList.toggle('photo'); t.textContent = on ? 'Back to app' : 'View photo'; return; }
+  if (t.id === 'test') { beep(3, 880); return; }
+  if (t.id === 'notify') {
+    if (!('Notification' in window)) { t.textContent = 'Not supported here'; return; }
+    Notification.requestPermission().then(r => t.textContent = r === 'granted' ? 'Notifications on' : 'Notifications blocked');
+    return;
+  }
+  const act = t.dataset && t.dataset.act; if (!act) return;
+  const id = t.dataset.id;
+
+  if (act === 'edit-part') {
+    const p = state.parts.find(x => x.id === id); if (!p) return;
+    openDialog('Edit part', [
+      {k:'name',label:'Name',value:p.name},
+      {k:'system',label:'System or area',value:p.system,list:1},
+      {k:'action',label:'Action',value:p.action,options:['Maintain','Replace']},
+      {k:'clock',label:'Counts by',value:clockName(p.clock),options:['Mission time','Machine time']},
+      {k:'interval',label:'Service interval (hours)',type:'number',value:p.interval},
+      {k:'left',label:'Hours left',type:'number',value:num(left(p))}],
+      v => { const iv = parseFloat(v.interval) || p.interval; p.name = v.name.trim(); p.system = v.system.trim();
+        p.action = v.action; p.clock = v.clock === 'Machine time' ? 'skin' : 'flight'; p.interval = iv; p.last = nowOf(plane(p.planeId), p.clock) + (parseFloat(v.left) || 0) - iv; });
+    return;
+  }
+  if (act === 'edit-plane') {
+    const pl = plane(id); if (!pl) return;
+    openDialog('Edit spaceship', [
+      {k:'reg',label:'Vehicle ID',value:pl.reg},{k:'model',label:'Type',value:pl.model},
+      {k:'hours',label:'Mission time (h)',type:'number',value:pl.hours},{k:'skin',label:'Machine time (h)',type:'number',value:pl.skin}],
+      v => { pl.reg = v.reg.trim(); pl.model = v.model.trim(); pl.hours = parseFloat(v.hours) || 0; pl.skin = parseFloat(v.skin) || 0; });
+    return;
+  }
+  if (act.startsWith('day-')) { viewDay = act === 'day-today' ? todayStr() : shiftDate(viewDay, act === 'day-prev' ? -1 : 1); render(); return; }
+  if (act.startsWith('month-')) { const [y, m] = viewMonth.split('-').map(Number); const d = new Date(y, m - 1 + (act === 'month-prev' ? -1 : 1), 1);
+    viewMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); return; }
+  if (act === 'plan-add') { planDialog({id:uid(), date:t.dataset.date || viewDay, reg:state.planes[0] ? state.planes[0].reg : '', title:'', size:'Minor', hours:0, material:'', mat:'Not needed', notes:'', status:'Planned'}, true); return; }
+  if (act === 'plan-edit') { const x = state.plan.find(q => q.id === id); if (x) planDialog(x, false); return; }
+  if (act === 'plan-del') { if (!confirm('Delete this work item?')) return; state.plan = state.plan.filter(q => q.id !== id); }
+  if (act === 'plan-toggle') { const x = state.plan.find(q => q.id === id); if (x) { x.status = x.status === 'Done' ? 'Planned' : 'Done'; if (x.status === 'Done') addLog(x.reg, 'Service done', 'Planned work done: ' + x.title); } }
+  if (act === 'plan-mat') { const x = state.plan.find(q => q.id === id); if (x) x.mat = {'Not needed':'To order', 'To order':'Ordered', 'Ordered':'In stock', 'In stock':'To order'}[x.mat]; }
+  if (act === 'plan-suggest') { const p = state.parts.find(q => q.id === id); if (p) state.plan.push({id:uid(), date:todayStr(), reg:plane(p.planeId).reg, title:p.name + ' (' + p.action.toLowerCase() + ')', size:'Minor', hours:0, material:'', mat:'Not needed', notes:'', status:'Planned', partId:p.id}); }
+  if (act === 'add-cost') { costDialog({id:uid(), ts:nowStr().slice(0, 10), reg:state.planes[0] ? state.planes[0].reg : '', part:'', parts:'', note:'', laborH:0, rate:state.rate, partsCost:0, other:0}, true); return; }
+  if (act === 'edit-cost') { const c = state.costs.find(x => x.id === id); if (c) costDialog(c, false); return; }
+  if (act === 'del-cost') { if (!confirm('Delete this cost entry?')) return; state.costs = state.costs.filter(x => x.id !== id); }
+  if (act === 'add-log') { logDialog({id:uid(), ts:nowStr(), reg:state.planes[0] ? state.planes[0].reg : '', type:'Note', text:''}, true); return; }
+  if (act === 'edit-log') { const l = state.log.find(x => x.id === id); if (l) logDialog(l, false); return; }
+  if (act === 'del-log') { if (!confirm('Delete this log entry?')) return; state.log = state.log.filter(x => x.id !== id); }
+  if (act === 'dup-part') {
+    const i = state.parts.findIndex(x => x.id === id); if (i < 0) return;
+    state.parts.splice(i + 1, 0, {...state.parts[i], id:uid(), name:state.parts[i].name + ' (copy)'});
+  }
+  if (act === 'template') {
+    const pl = plane(id), have = new Set(state.parts.filter(x => x.planeId === id).map(x => x.name.toLowerCase()));
+    let added = 0;
+    STANDARD.forEach(row => {
+      const [system, name, a, iv, c] = row.split('|');
+      if (have.has(name.toLowerCase())) return;
+      state.parts.push({id:uid(), planeId:id, name, system, action:a === 'R' ? 'Replace' : 'Maintain', interval:+iv, clock:c === 'S' ? 'skin' : 'flight', last:nowOf(pl, c === 'S' ? 'skin' : 'flight')}); added++;
+    });
+    addLog(pl.reg, 'Part added', `${added} standard parts added`);
+  }
+  if (act === 'done') {
+    const p = state.parts.find(x => x.id === id); if (!p) return;
+    const pl = plane(p.planeId);
+    openDialog('Service done: ' + p.name, [
+      {k:'next',label:'Next ' + p.action.toLowerCase() + ' in (hours)',type:'number',value:p.interval},
+      {k:'laborH',label:'Labor time (hours, optional)',type:'number',value:'',opt:1},
+      {k:'partsCost',label:'Cost of parts (optional)',type:'number',value:'',opt:1},
+      {k:'other',label:'Other costs (optional)',type:'number',value:'',opt:1},
+      {k:'note',label:'Note (optional)',value:'',opt:1}],
+      v => { const lh = parseFloat(v.laborH) || 0, pc = parseFloat(v.partsCost) || 0, ot = parseFloat(v.other) || 0;
+        if (lh > 0 || pc > 0 || ot > 0) state.costs.push({id:uid(), ts:nowStr().slice(0, 10), reg:pl.reg, part:p.name + ' (' + p.action.toLowerCase() + ')', parts:'', note:v.note.trim(), laborH:lh, rate:state.rate, partsCost:pc, other:ot});
+        const iv = parseFloat(v.next) || p.interval; p.last = nowOf(pl, p.clock); p.interval = iv;
+        addLog(pl.reg, 'Service done', `${p.name} (${p.action}) done at ${num(nowOf(pl, p.clock))} h ${clockName(p.clock).toLowerCase()}. Next in ${iv} h.` + (v.note.trim() ? ' ' + v.note.trim() : '')); });
+    return;
+  }
+  if (act === 'del-part') { const p = state.parts.find(x => x.id === id); if (p) addLog(plane(p.planeId).reg, 'Part removed', p.name); state.parts = state.parts.filter(x => x.id !== id); }
+  if (act === 'del-plane') {
+    if (!confirm('Remove this spaceship and all its parts?')) return;
+    state.planes = state.planes.filter(x => x.id !== id);
+    state.parts = state.parts.filter(x => x.planeId !== id);
+  }
+  if (act === 'log') {
+    const pl = plane(id), v = parseFloat($('#log-' + id).value) || 0, s = parseFloat($('#logs-' + id).value) || 0;
+    if (!(v > 0 || s > 0)) return;
+    pl.hours = num(pl.hours + v); pl.skin = num(pl.skin + s);
+    addLog(pl.reg, 'Mission hours', `+${num(v)} mission h, +${num(s)} machine h (totals: ${num(pl.hours)} mission, ${num(pl.skin)} machine)`);
+  }
+  save(); render();
+});
+
+$('#plane-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const np = {id:uid(), reg:f.get('reg').trim(), model:f.get('model').trim(), hours:parseFloat(f.get('hours')) || 0};
+  np.skin = f.get('skin') === '' ? np.hours : (parseFloat(f.get('skin')) || 0);
+  state.planes.push(np); addLog(np.reg, 'Note', `Spaceship added: ${np.model}, ${np.hours} h`);
+  e.target.reset(); save(); render();
+});
+
+$('#part-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target), pl = plane(f.get('plane'));
+  if (!pl) return;
+  const interval = parseFloat(f.get('interval'));
+  const l = f.get('left') === '' ? interval : parseFloat(f.get('left'));
+  state.parts.push({id:uid(), planeId:pl.id, name:f.get('name').trim(), system:f.get('system'),
+    action:f.get('action'), clock:f.get('clock'), interval, last:nowOf(pl, f.get('clock')) + l - interval});
+  addLog(pl.reg, 'Part added', f.get('name').trim());
+  e.target.reset(); e.target.querySelector('[name=interval]').value = 100; save(); render();
+});
+
+$('#systems').innerHTML = SYSTEMS.map(s => `<option value="${s}">`).join('');
+render();
+
+// Tabs
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===name));
+  document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!=='tab-'+name);
+  try{history.replaceState(null,'','#'+name)}catch(e){}
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
+showTab(['alarms','day','month','week','fleet','history','costs'].includes(location.hash.slice(1))?location.hash.slice(1):'alarms');
+
+
+function openDialog(title, fields, onSave) {
+  const d = $('#dlg'), f = $('#dlg-form');
+  f.innerHTML = `<h3>${esc(title)}</h3>` + fields.map(x => x.options
+    ? `<label>${x.label}<select name="${x.k}">${x.options.map(o => `<option${o === x.value ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`
+    : `<label>${x.label}<input name="${x.k}" type="${x.type || 'text'}" step="any" value="${esc(x.value)}" ${x.list ? 'list="systems"' : ''} ${x.opt ? '' : 'required'}></label>`).join('')
+    + '<div class="btns"><button>Save</button><button type="button" class="ghost" id="dlg-cancel">Cancel</button></div>';
+  f.onsubmit = e => { e.preventDefault(); onSave(Object.fromEntries(new FormData(f))); d.close(); save(); render(); };
+  $('#dlg-cancel').onclick = () => d.close();
+  d.showModal();
+}
+$('#log-q').addEventListener('input', renderLog);
+document.addEventListener('change', e => { if (e.target.id === 'day-pick' && e.target.value) { viewDay = e.target.value; render(); } });
+$('#cost-q').addEventListener('input', renderCosts);
+$('#currency').value = state.currency; $('#rate').value = state.rate || '';
+$('#currency').addEventListener('change', e => { state.currency = e.target.value.trim() || 'SEK'; save(); renderCosts(); });
+$('#rate').addEventListener('change', e => { state.rate = parseFloat(e.target.value) || 0; save(); });
+// Editable title and subtitle
+[['title','#title'],['sub','#subtitle']].forEach(([k, sel]) => {
+  const el = $(sel);
+  if (state[k]) el.textContent = state[k];
+  el.addEventListener('blur', () => { state[k] = el.textContent.trim() || el.textContent; save(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+});
+</script>
+</body>
+</html>
