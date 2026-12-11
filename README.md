@@ -13,7 +13,7 @@ A dependency-free web app for tracking spaceship and rocket maintenance by hours
 - Data is saved in your browser (localStorage)
 
 ## Run it
-Open `index.html` in a browser. No build step. Everything, including the space background, is inside the single file.
+Open `index.html` in a browser. No build step. Everything, including the background image, is inside the single file.
 
 ## Publish with GitHub Pages
 1. Create a repository and upload `index.html` and `README.md`
