@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wearline SpaceShip — Underhåll & Status</title>
+  <title>Wearline SpaceShip — Underhåll & Status (v2)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -20,6 +20,7 @@
       <button id="langToggle" class="btn btn-ghost" title="Byt språk / Switch language">SV / EN</button>
       <button id="themeToggle" class="btn btn-ghost" title="Byt tema">Tema</button>
       <button id="printBtn" class="btn btn-ghost" data-i18n="printBtn">Skriv ut / PDF</button>
+      <button id="resetDemoBtn" class="btn btn-ghost" data-i18n="resetDemo">Återställ demo</button>
       <button id="exportJsonBtn" class="btn btn-secondary" data-i18n="exportJson">Exportera JSON</button>
       <button id="exportCsvBtn" class="btn btn-secondary" data-i18n="exportCsv">Exportera CSV</button>
       <label class="btn btn-secondary file-label">
@@ -51,7 +52,7 @@
       </div>
     </section>
 
-    <!-- Chart + Calculator + Checklist -->
+    <!-- Chart + Calculator + Checklists -->
     <section class="widgets-grid">
       <div class="glass card">
         <h2 data-i18n="chartTitle">Statusfördelning</h2>
@@ -78,14 +79,21 @@
       </div>
 
       <div class="glass card">
-        <h2 data-i18n="checklistTitle">Checklista inför drift</h2>
+        <div class="section-head">
+          <h2 data-i18n="checklistTitle">Checklistor</h2>
+          <select id="checklistSelect" class="btn-sm">
+            <option value="pre">Före start</option>
+            <option value="during">Under drift</option>
+            <option value="post">Efter uppdrag</option>
+          </select>
+        </div>
         <ul id="checklist" class="checklist"></ul>
       </div>
     </section>
 
     <!-- Filters & Controls -->
     <section class="glass card controls no-print">
-      <input id="searchInput" type="search" placeholder="Sök namn, ansvarig, tagg..." data-i18n-placeholder="searchPlaceholder" />
+      <input id="searchInput" type="search" placeholder="Sök namn, ansvarig, tagg... (/)" data-i18n-placeholder="searchPlaceholder" />
       <select id="filterCategory">
         <option value="ALL" data-i18n="allCategories">Alla kategorier</option>
         <option value="Farkost">Farkost</option>
@@ -104,24 +112,34 @@
         <option value="usage_desc" data-i18n="sortUsage">Sortera: Slitage (högst först)</option>
         <option value="updated_desc" data-i18n="sortUpdated">Sortera: Senast uppdaterad</option>
       </select>
+      <div class="view-toggle">
+        <button id="viewTableBtn" class="btn btn-sm btn-secondary" data-i18n="viewTable">Tabell</button>
+        <button id="viewGroupBtn" class="btn btn-sm btn-ghost" data-i18n="viewGroup">Kategorier</button>
+      </div>
       <button id="undoBtn" class="btn btn-ghost" data-i18n="undoBtn" disabled>Ångra</button>
     </section>
 
-    <!-- Main Table -->
+    <!-- Main Units View -->
     <section class="glass card table-section">
       <div class="section-head">
         <h2 data-i18n="unitsTitle">Enheter &amp; Underhållslogg</h2>
-        <span id="countBadge" class="badge">0</span>
+        <div class="head-meta">
+          <span class="shortcut-hint no-print">Kortkommandon: <code>N</code> Ny • <code>/</code> Sök • <code>Esc</code> Stäng</span>
+          <span id="countBadge" class="badge">0</span>
+        </div>
       </div>
-      <div class="table-wrap">
+
+      <!-- Table View -->
+      <div id="tableView" class="table-wrap">
         <table>
           <thead>
             <tr>
               <th data-i18n="colName">Namn</th>
               <th data-i18n="colCategory">Kategori</th>
               <th data-i18n="colOwner">Ansvarig</th>
-              <th data-i18n="colStatus">Status</th>
+              <th data-i18n="colStatus">Status (klicka)</th>
               <th data-i18n="colProgress">Slitage / Gräns</th>
+              <th data-i18n="colQuickLog" class="no-print">Snabb-logg</th>
               <th data-i18n="colTags">Taggar</th>
               <th class="no-print" data-i18n="colActions">Åtgärder</th>
             </tr>
@@ -129,6 +147,9 @@
           <tbody id="itemsBody"></tbody>
         </table>
       </div>
+
+      <!-- Grouped Category View -->
+      <div id="groupedView" class="grouped-grid hidden"></div>
     </section>
 
     <!-- Activity Log -->
@@ -141,7 +162,7 @@
     </section>
   </main>
 
-  <!-- Edit / Create / Detail Modal -->
+  <!-- Edit / Create Modal -->
   <div id="itemModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="glass modal-card">
@@ -197,6 +218,21 @@
           <button type="submit" class="btn btn-primary" data-i18n="save">Spara</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-detail></div>
+    <div class="glass modal-card">
+      <div class="modal-head">
+        <h3 id="detailTitle">Detaljvy</h3>
+        <button class="btn btn-ghost btn-sm" data-close-detail>✕</button>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-detail data-i18n="close">Stäng</button>
+      </div>
     </div>
   </div>
 

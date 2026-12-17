@@ -1,22 +1,16 @@
-# Wearline SpaceShip
+# Wearline SpaceShip (v2)
 
 En modern, fristående webbapp för underhålls- och statusuppföljning — redo att publiceras direkt på **GitHub Pages**.
 
-## Funktioner
-- **Datahantering:** Exportera/importera JSON-backup, exportera CSV, sök, filtrera, sortera, redigera, duplicera, ta bort och **Ångra**.
-- **Överblick & KPI:er:** Live-kort för totalt antal enheter, åtgärdskrav, kritiska larm och klara enheter.
-- **Visualisering & Verktyg:** SVG-diagram för statusfördelning, marginalkalkylator och checklista inför drift.
-- **Design & Användbarhet:** Mörkt glastema & ljust tema, språkväxlare (**SV / EN**), samt utskriftsvänlig vy (`@media print`).
-- **Sparas lokalt:** All data, tema och språkval sparas automatiskt i webbläsarens `localStorage`.
-
-## Filer
-- `index.html` — Huvudstruktur och modal
-- `styles.css` — Tema, glasmorfism och utskriftslayout
-- `app.js` — All logik, diagram, import/export och `localStorage`
-- `README.md` — Denna dokumentation
+## Nyheter i v2
+- **Snabb-loggning i tabell & kort:** `+1`, `+5`, `+10` räknar automatiskt om procent och uppdaterar status vid **70%** (Varning) och **90%** (Kritisk).
+- **Snabb statusväxling:** Klicka direkt på status-pillen (`OK` → `Varning` → `Kritisk`).
+- **Grupperad vy per kategori:** Växla mellan klassisk **Tabell** och **Kategorier** (`Farkost`, `System`, `Säkerhet`, `Logistik`).
+- **Detaljvy (👁):** Se fullständiga anteckningar och senaste uppdateringstid i en separat modal.
+- **Flera checklistor:** Växla mellan *Före start*, *Under drift* och *Efter uppdrag*.
+- **Återställ demo & kortkommandon:** `N` för ny enhet, `/` för sök, `Esc` för att stänga modal.
 
 ## Publicera på GitHub Pages
-1. Skapa ett nytt repository på GitHub.
-2. Ladda upp `index.html`, `styles.css`, `app.js` och `README.md`.
-3. Gå till **Settings → Pages**.
-4. Välj branch `main` och mapp `/ (root)`, och klicka på **Save**.
+1. Ladda upp `index.html`, `styles.css`, `app.js` och `README.md` till ditt GitHub-repository.
+2. Gå till **Settings → Pages**.
+3. Välj branch `main` och mapp `/ (root)`, och klicka på **Save**.
