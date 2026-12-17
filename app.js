@@ -1,11 +1,12 @@
-const STORAGE_KEY = 'wearline_spaceship_data_v3';
-const THEME_KEY = 'wearline_spaceship_theme';
-const LANG_KEY = 'wearline_spaceship_lang';
+const STORAGE_KEY = 'wearline_spaceship_data_v4';
+const THEME_KEY = 'wearline_spaceship_theme_v4';
+const LANG_KEY = 'wearline_spaceship_lang_v4';
 
 const I18N = {
   sv: {
     appTitle: 'Wearline SpaceShip',
-    appSubtitle: 'Underhålls- & statusuppföljning',
+    appSubtitle: 'AI-Driven Underhålls- & Statuspanel',
+    nextWindow: 'NÄSTA UNDERHÅLLSFÖNSTER',
     printBtn: 'Skriv ut / PDF',
     resetDemo: 'Återställ demo',
     exportJson: 'Exportera JSON',
@@ -25,6 +26,7 @@ const I18N = {
     searchPlaceholder: 'Sök namn, ansvarig, tagg... (/)',
     allCategories: 'Alla kategorier',
     allStatuses: 'Alla statusar',
+    onlyAlerts: 'Endast varningar',
     statusWarn: 'Varning',
     statusCritical: 'Kritisk',
     sortName: 'Sortera: Namn',
@@ -53,7 +55,8 @@ const I18N = {
   },
   en: {
     appTitle: 'Wearline SpaceShip',
-    appSubtitle: 'Maintenance & Status Tracker',
+    appSubtitle: 'AI-Powered Maintenance & Status Panel',
+    nextWindow: 'NEXT MAINTENANCE WINDOW',
     printBtn: 'Print / PDF',
     resetDemo: 'Reset demo',
     exportJson: 'Export JSON',
@@ -73,6 +76,7 @@ const I18N = {
     searchPlaceholder: 'Search name, owner, tag... (/)',
     allCategories: 'All categories',
     allStatuses: 'All statuses',
+    onlyAlerts: 'Alerts only',
     statusWarn: 'Warning',
     statusCritical: 'Critical',
     sortName: 'Sort: Name',
@@ -101,92 +105,77 @@ const I18N = {
   }
 };
 
-const DEFAULT_STATE = {
-  items: [
-    {
-      id: 'u1',
-      name: 'Huvudmotor A1',
-      category: 'Farkost',
-      owner: 'Anna Lind',
-      status: 'Varning',
-      current: 420,
-      limit: 500,
-      tags: ['motor', 'service'],
-      notes: 'Planerad inspektion vid 450h. Kontrollera kylslinga.',
-      updatedAt: new Date().toISOString()
-    },
-    {
-      id: 'u2',
-      name: 'Navigationsdator Core',
-      category: 'System',
-      owner: 'Erik Berg',
-      status: 'OK',
-      current: 120,
-      limit: 1000,
-      tags: ['elektronik', 'firmware'],
-      notes: 'Senaste patch installerad och verifierad.',
-      updatedAt: new Date().toISOString()
-    },
-    {
-      id: 'u3',
-      name: 'Syresystem Reserv',
-      category: 'Säkerhet',
-      owner: 'Maja Holm',
-      status: 'Kritisk',
-      current: 96,
-      limit: 100,
-      tags: ['säkerhet', 'prioritet'],
-      notes: 'Filterbyte krävs omgående före nästa start.',
-      updatedAt: new Date().toISOString()
-    },
-    {
-      id: 'u4',
-      name: 'Lastlucka Hydralik',
-      category: 'Logistik',
-      owner: 'Oskar Sjö',
-      status: 'OK',
-      current: 40,
-      limit: 200,
-      tags: ['hydraulik'],
-      notes: 'Smörjning utförd förra veckan.',
-      updatedAt: new Date().toISOString()
-    }
-  ],
-  checklists: {
-    pre: [
-      { id: 'pre1', text: 'Kontrollera kritiska varningar', done: false },
-      { id: 'pre2', text: 'Verifiera backup-export (JSON)', done: false },
-      { id: 'pre3', text: 'Bekräfta bränsle- & syrenivåer', done: true },
-      { id: 'pre4', text: 'Signera driftlogg före start', done: false }
+function createDefaultState() {
+  const now = new Date().toISOString();
+  const nextWindow = new Date(Date.now() + (2 * 86400 + 14 * 3600 + 37 * 60) * 1000).toISOString();
+  return {
+    activeShipId: 'ship-1',
+    nextWindowIso: nextWindow,
+    ships: [
+      {
+        id: 'ship-1',
+        name: 'Wearline SpaceShip Alpha',
+        items: [
+          { id: 'c1', name: 'Plasma Thrusters', category: 'Farkost', owner: 'Anna Lind', status: 'Kritisk', current: 91, limit: 100, tags: ['plasma', 'kritisk'], notes: 'Förhöjd värmesignatur. Planera byte omgående.', updatedAt: now },
+          { id: 'c2', name: 'Hull Plating Segment A1', category: 'Farkost', owner: 'Maja Holm', status: 'Varning', current: 74, limit: 100, tags: ['skrov', 'inspektion'], notes: 'Mikrosprickor upptäckta vid sektor A1.', updatedAt: now },
+          { id: 'c3', name: 'Shield Emitter Array', category: 'Säkerhet', owner: 'Erik Berg', status: 'OK', current: 18, limit: 100, tags: ['sköld'], notes: 'Stabil uteffekt.', updatedAt: now },
+          { id: 'c4', name: 'Power Core Regulator', category: 'System', owner: 'Oskar Sjö', status: 'OK', current: 31, limit: 100, tags: ['reaktor', 'kärna'], notes: 'Kör inom nominella värden.', updatedAt: now },
+          { id: 'c5', name: 'Life Support Filter', category: 'Säkerhet', owner: 'Maja Holm', status: 'OK', current: 15, limit: 100, tags: ['syre', 'filter'], notes: 'Filter bytt förra cykeln.', updatedAt: now },
+          { id: 'c6', name: 'Navigation Array', category: 'System', owner: 'Erik Berg', status: 'OK', current: 22, limit: 100, tags: ['navigation'], notes: 'Sensorer kalibrerade.', updatedAt: now }
+        ]
+      },
+      {
+        id: 'ship-2',
+        name: 'Wearline Cargo Runner B2',
+        items: [
+          { id: 'b1', name: 'Cargo Bay Hydraulics', category: 'Logistik', owner: 'Oskar Sjö', status: 'OK', current: 40, limit: 200, tags: ['last', 'hydraulik'], notes: 'Smörjning klar.', updatedAt: now },
+          { id: 'b2', name: 'Aux Thruster Nozzle', category: 'Farkost', owner: 'Anna Lind', status: 'Varning', current: 78, limit: 100, tags: ['motor'], notes: 'Kontrollera munstycke nästa stopp.', updatedAt: now }
+        ]
+      }
     ],
-    during: [
-      { id: 'dur1', text: 'Logga timmar/cykler via snabb-logg', done: false },
-      { id: 'dur2', text: 'Övervaka temperatur & tryck', done: false },
-      { id: 'dur3', text: 'Rapportera avvikelser direkt', done: false }
-    ],
-    post: [
-      { id: 'post1', text: 'Säkerställ att alla enheter är nedstängda', done: false },
-      { id: 'post2', text: 'Exportera slutrapport (CSV/PDF)', done: false },
-      { id: 'post3', text: 'Planera kommande serviceåtgärder', done: false }
+    checklists: {
+      pre: [
+        { id: 'pre1', text: 'Kontrollera kritiska varningar', done: false },
+        { id: 'pre2', text: 'Verifiera backup-export (JSON)', done: false },
+        { id: 'pre3', text: 'Bekräfta bränsle- & syrenivåer', done: true },
+        { id: 'pre4', text: 'Signera driftlogg före start', done: false }
+      ],
+      during: [
+        { id: 'dur1', text: 'Logga timmar/cykler via snabb-logg', done: false },
+        { id: 'dur2', text: 'Övervaka temperatur & sköldnivå', done: false },
+        { id: 'dur3', text: 'Rapportera avvikelser direkt', done: false }
+      ],
+      post: [
+        { id: 'post1', text: 'Säkerställ att alla enheter är nedstängda', done: false },
+        { id: 'post2', text: 'Exportera slutrapport (CSV/PDF)', done: false },
+        { id: 'post3', text: 'Planera nästa servicefönster', done: false }
+      ]
+    },
+    logs: [
+      { text: 'Wearline SpaceShip v3 (Command) initierad', time: new Date().toLocaleTimeString('sv-SE') }
     ]
-  },
-  logs: [
-    { text: 'Wearline SpaceShip v2 initierad', time: new Date().toLocaleTimeString('sv-SE') }
-  ]
-};
+  };
+}
 
 let state = loadState();
 let historyStack = [];
 let lang = localStorage.getItem(LANG_KEY) || 'sv';
 let viewMode = 'table';
+let onlyAlerts = false;
+const THEMES = ['image', 'dark', 'light'];
+let theme = localStorage.getItem(THEME_KEY) || 'image';
+
+function getActiveShip() {
+  return state.ships.find(s => s.id === state.activeShipId) || state.ships[0];
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_STATE);
+    if (!raw) return createDefaultState();
     return JSON.parse(raw);
   } catch {
-    return structuredClone(DEFAULT_STATE);
+    return createDefaultState();
   }
 }
 
@@ -215,6 +204,17 @@ function autoStatus(current, limit) {
   return 'OK';
 }
 
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  const labelMap = {
+    image: lang === 'sv' ? 'Bakgrund: Bild' : 'Bg: Image',
+    dark: lang === 'sv' ? 'Bakgrund: Mörk' : 'Bg: Dark',
+    light: lang === 'sv' ? 'Bakgrund: Ljus' : 'Bg: Light'
+  };
+  document.getElementById('bgToggle').textContent = labelMap[theme];
+  localStorage.setItem(THEME_KEY, theme);
+}
+
 function applyLang() {
   document.documentElement.lang = lang;
   const dict = I18N[lang];
@@ -226,13 +226,33 @@ function applyLang() {
     const key = el.dataset.i18nPlaceholder;
     if (dict[key]) el.placeholder = dict[key];
   });
+  applyTheme();
+}
+
+function renderShipSelector() {
+  const sel = document.getElementById('shipSelect');
+  sel.innerHTML = state.ships.map(s => `<option value="${s.id}" ${s.id === state.activeShipId ? 'selected' : ''}>${s.name}</option>`).join('');
+}
+
+function renderCriticalBanner() {
+  const items = getActiveShip().items;
+  const crits = items.filter(i => i.status === 'Kritisk');
+  const banner = document.getElementById('criticalBanner');
+  if (crits.length) {
+    banner.classList.remove('hidden');
+    document.getElementById('criticalBannerText').textContent =
+      `${crits.length} komponent(er) kräver omedelbar åtgärd: ${crits.map(c => c.name).join(', ')}`;
+  } else {
+    banner.classList.add('hidden');
+  }
 }
 
 function renderKPIs() {
-  const total = state.items.length;
-  const ok = state.items.filter(i => i.status === 'OK').length;
-  const warn = state.items.filter(i => i.status === 'Varning').length;
-  const crit = state.items.filter(i => i.status === 'Kritisk').length;
+  const items = getActiveShip().items;
+  const total = items.length;
+  const ok = items.filter(i => i.status === 'OK').length;
+  const warn = items.filter(i => i.status === 'Varning').length;
+  const crit = items.filter(i => i.status === 'Kritisk').length;
 
   document.getElementById('kpiTotal').textContent = total;
   document.getElementById('kpiOk').textContent = ok;
@@ -241,13 +261,14 @@ function renderKPIs() {
 }
 
 function renderChart() {
+  const items = getActiveShip().items;
   const wrap = document.getElementById('statusChart');
   const counts = {
-    OK: state.items.filter(i => i.status === 'OK').length,
-    Varning: state.items.filter(i => i.status === 'Varning').length,
-    Kritisk: state.items.filter(i => i.status === 'Kritisk').length
+    OK: items.filter(i => i.status === 'OK').length,
+    Varning: items.filter(i => i.status === 'Varning').length,
+    Kritisk: items.filter(i => i.status === 'Kritisk').length
   };
-  const total = Math.max(state.items.length, 1);
+  const total = Math.max(items.length, 1);
   const colors = { OK: '#22c55e', Varning: '#f59e0b', Kritisk: '#ef4444' };
   const radius = 36;
   const circ = 2 * Math.PI * radius;
@@ -296,12 +317,13 @@ function getFilteredItems() {
   const st = document.getElementById('filterStatus').value;
   const sort = document.getElementById('sortSelect').value;
 
-  let list = state.items.filter(item => {
+  let list = getActiveShip().items.filter(item => {
     const matchCat = cat === 'ALL' || item.category === cat;
     const matchSt = st === 'ALL' || item.status === st;
+    const matchAlert = !onlyAlerts || item.status === 'Varning' || item.status === 'Kritisk';
     const haystack = [item.name, item.owner, item.category, item.notes, ...(item.tags || [])].join(' ').toLowerCase();
     const matchQ = !q || haystack.includes(q);
-    return matchCat && matchSt && matchQ;
+    return matchCat && matchSt && matchAlert && matchQ;
   });
 
   if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
@@ -321,8 +343,8 @@ function renderTableAndGroups() {
 
   document.getElementById('viewTableBtn').className = viewMode === 'table' ? 'btn btn-sm btn-secondary' : 'btn btn-sm btn-ghost';
   document.getElementById('viewGroupBtn').className = viewMode === 'group' ? 'btn btn-sm btn-secondary' : 'btn btn-sm btn-ghost';
+  document.getElementById('onlyAlertsBtn').className = onlyAlerts ? 'btn btn-sm btn-active' : 'btn btn-sm btn-ghost';
 
-  // Render Table
   const tbody = document.getElementById('itemsBody');
   tbody.innerHTML = list.map(item => {
     const pct = Math.min(100, Math.round((item.current / Math.max(item.limit, 1)) * 100));
@@ -333,9 +355,7 @@ function renderTableAndGroups() {
         <td><strong>${item.name}</strong></td>
         <td>${item.category}</td>
         <td>${item.owner || '-'}</td>
-        <td>
-          <button class="pill pill-${item.status}" data-action="cycle-status" data-id="${item.id}" title="Klicka för att byta status">${item.status}</button>
-        </td>
+        <td><button class="pill pill-${item.status}" data-action="cycle-status" data-id="${item.id}" title="Klicka för att byta status">${item.status}</button></td>
         <td>
           <div class="progress"><div style="width:${pct}%;background:${color}"></div></div>
           <small>${item.current} / ${item.limit} (${pct}%)</small>
@@ -360,7 +380,6 @@ function renderTableAndGroups() {
     `;
   }).join('');
 
-  // Render Grouped Categories
   const cats = ['Farkost', 'System', 'Säkerhet', 'Logistik'];
   groupedView.innerHTML = cats.map(cat => {
     const items = list.filter(i => i.category === cat);
@@ -414,14 +433,27 @@ function renderCalc() {
     : `Kvarvarande marginal: <strong>${rem}</strong> (~<strong>${days} dagar</strong> kvar)`;
 }
 
+function updateCountdown() {
+  const target = new Date(state.nextWindowIso).getTime();
+  const diff = Math.max(0, target - Date.now());
+  const d = String(Math.floor(diff / 86400000)).padStart(2, '0');
+  const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  document.getElementById('countdownTimer').textContent = `${d}d : ${h}h : ${m}m : ${s}s`;
+}
+
 function renderAll() {
   applyLang();
+  renderShipSelector();
+  renderCriticalBanner();
   renderKPIs();
   renderChart();
   renderChecklist();
   renderTableAndGroups();
   renderLogs();
   renderCalc();
+  updateCountdown();
   saveState();
 }
 
@@ -444,6 +476,7 @@ function openDetail(item) {
   const pct = Math.min(100, Math.round((item.current / Math.max(item.limit, 1)) * 100));
   const updated = new Date(item.updatedAt).toLocaleString('sv-SE');
   document.getElementById('detailBody').innerHTML = `
+    <div class="detail-row"><span>Farkost</span><strong>${getActiveShip().name}</strong></div>
     <div class="detail-row"><span>Kategori</span><strong>${item.category}</strong></div>
     <div class="detail-row"><span>Ansvarig</span><strong>${item.owner || '-'}</strong></div>
     <div class="detail-row"><span>Status</span><span class="pill pill-${item.status}">${item.status}</span></div>
@@ -463,9 +496,10 @@ function closeModals() {
 function handleUnitAction(e) {
   const btn = e.target.closest('button[data-action]');
   if (!btn) return;
+  const ship = getActiveShip();
   const id = btn.dataset.id;
   const action = btn.dataset.action;
-  const item = state.items.find(x => x.id === id);
+  const item = ship.items.find(x => x.id === id);
   if (!item) return;
 
   if (action === 'detail') openDetail(item);
@@ -476,7 +510,7 @@ function handleUnitAction(e) {
     item.current += step;
     item.status = autoStatus(item.current, item.limit);
     item.updatedAt = new Date().toISOString();
-    addLog(`Snabb-logg +${step} på ${item.name} (${item.current}/${item.limit}, ${item.status})`);
+    addLog(`[${ship.name}] Snabb-logg +${step} på ${item.name} (${item.current}/${item.limit}, ${item.status})`);
     renderAll();
   }
   if (action === 'cycle-status') {
@@ -485,20 +519,20 @@ function handleUnitAction(e) {
     const next = order[(order.indexOf(item.status) + 1) % order.length];
     item.status = next;
     item.updatedAt = new Date().toISOString();
-    addLog(`Ändrade status på ${item.name} → ${next}`);
+    addLog(`[${ship.name}] Status ${item.name} → ${next}`);
     renderAll();
   }
   if (action === 'clone') {
     pushUndo();
     const copy = { ...item, id: 'u_' + Date.now(), name: item.name + ' (kopia)', updatedAt: new Date().toISOString() };
-    state.items.unshift(copy);
-    addLog(`Duplicerade: ${item.name}`);
+    ship.items.unshift(copy);
+    addLog(`[${ship.name}] Duplicerade: ${item.name}`);
     renderAll();
   }
   if (action === 'delete') {
     pushUndo();
-    state.items = state.items.filter(x => x.id !== id);
-    addLog(`Tog bort: ${item.name}`);
+    ship.items = ship.items.filter(x => x.id !== id);
+    addLog(`[${ship.name}] Tog bort: ${item.name}`);
     renderAll();
   }
 }
@@ -516,14 +550,15 @@ function downloadFile(content, filename, type) {
 document.getElementById('itemsBody').addEventListener('click', handleUnitAction);
 document.getElementById('groupedView').addEventListener('click', handleUnitAction);
 
-document.getElementById('viewTableBtn').addEventListener('click', () => { viewMode = 'table'; renderTableAndGroups(); });
-document.getElementById('viewGroupBtn').addEventListener('click', () => { viewMode = 'group'; renderTableAndGroups(); });
+document.getElementById('shipSelect').addEventListener('change', (e) => {
+  state.activeShipId = e.target.value;
+  addLog(`Bytte aktiv farkost till ${getActiveShip().name}`);
+  renderAll();
+});
 
-document.getElementById('themeToggle').addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem(THEME_KEY, next);
+document.getElementById('bgToggle').addEventListener('click', () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  applyTheme();
 });
 
 document.getElementById('langToggle').addEventListener('click', () => {
@@ -532,14 +567,40 @@ document.getElementById('langToggle').addEventListener('click', () => {
   renderAll();
 });
 
+document.getElementById('onlyAlertsBtn').addEventListener('click', () => {
+  onlyAlerts = !onlyAlerts;
+  renderTableAndGroups();
+});
+
+document.getElementById('bannerFilterBtn').addEventListener('click', () => {
+  onlyAlerts = true;
+  document.getElementById('filterStatus').value = 'Kritisk';
+  renderTableAndGroups();
+});
+
+document.getElementById('resetWindowBtn').addEventListener('click', () => {
+  state.nextWindowIso = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
+  addLog('Återställde underhållsfönster till +72h');
+  renderAll();
+});
+
+document.getElementById('setWindowBtn').addEventListener('click', () => {
+  const hrs = prompt('Ange antal timmar till nästa underhållsfönster:', '24');
+  if (!hrs || isNaN(hrs)) return;
+  state.nextWindowIso = new Date(Date.now() + Number(hrs) * 3600 * 1000).toISOString();
+  addLog(`Satte underhållsfönster till +${hrs}h`);
+  renderAll();
+});
+
+document.getElementById('viewTableBtn').addEventListener('click', () => { viewMode = 'table'; renderTableAndGroups(); });
+document.getElementById('viewGroupBtn').addEventListener('click', () => { viewMode = 'group'; renderTableAndGroups(); });
 document.getElementById('printBtn').addEventListener('click', () => window.print());
 document.getElementById('newItemBtn').addEventListener('click', () => openModal(null));
 
 document.getElementById('resetDemoBtn').addEventListener('click', () => {
   if (!confirm('Återställa all data till standardexempel?')) return;
   pushUndo();
-  state = structuredClone(DEFAULT_STATE);
-  addLog('Återställde standarddata');
+  state = createDefaultState();
   renderAll();
 });
 
@@ -551,19 +612,20 @@ document.getElementById('undoBtn').addEventListener('click', () => {
 });
 
 document.getElementById('exportJsonBtn').addEventListener('click', () => {
-  downloadFile(JSON.stringify(state, null, 2), 'wearline-spaceship-backup-v2.json', 'application/json');
+  downloadFile(JSON.stringify(state, null, 2), 'wearline-spaceship-backup-v3.json', 'application/json');
   addLog('Exporterade JSON-backup');
   renderLogs(); saveState();
 });
 
 document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  const ship = getActiveShip();
   const headers = ['id', 'name', 'category', 'owner', 'status', 'current', 'limit', 'tags', 'notes'];
-  const rows = state.items.map(i => headers.map(h => {
+  const rows = ship.items.map(i => headers.map(h => {
     const val = Array.isArray(i[h]) ? i[h].join(';') : (i[h] ?? '');
     return `"${String(val).replace(/"/g, '""')}"`;
   }).join(','));
-  downloadFile([headers.join(','), ...rows].join('\n'), 'wearline-spaceship-v2.csv', 'text/csv;charset=utf-8');
-  addLog('Exporterade CSV-tabell');
+  downloadFile([headers.join(','), ...rows].join('\n'), `wearline-${ship.id}.csv`, 'text/csv;charset=utf-8');
+  addLog(`Exporterade CSV (${ship.name})`);
   renderLogs(); saveState();
 });
 
@@ -574,7 +636,7 @@ document.getElementById('importJsonInput').addEventListener('change', (e) => {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
-      if (!Array.isArray(parsed.items)) throw new Error('Ogiltig fil');
+      if (!Array.isArray(parsed.ships)) throw new Error('Ogiltig fil');
       pushUndo();
       state = parsed;
       addLog(`Importerade backup (${file.name})`);
@@ -590,6 +652,7 @@ document.getElementById('importJsonInput').addEventListener('change', (e) => {
 document.getElementById('itemForm').addEventListener('submit', (e) => {
   e.preventDefault();
   pushUndo();
+  const ship = getActiveShip();
   const id = document.getElementById('itemId').value;
   const payload = {
     id: id || 'u_' + Date.now(),
@@ -605,12 +668,12 @@ document.getElementById('itemForm').addEventListener('submit', (e) => {
   };
 
   if (id) {
-    const idx = state.items.findIndex(x => x.id === id);
-    if (idx >= 0) state.items[idx] = payload;
-    addLog(`Uppdaterade enhet: ${payload.name}`);
+    const idx = ship.items.findIndex(x => x.id === id);
+    if (idx >= 0) ship.items[idx] = payload;
+    addLog(`[${ship.name}] Uppdaterade: ${payload.name}`);
   } else {
-    state.items.unshift(payload);
-    addLog(`Lade till enhet: ${payload.name}`);
+    ship.items.unshift(payload);
+    addLog(`[${ship.name}] Lade till: ${payload.name}`);
   }
   closeModals();
   renderAll();
@@ -641,22 +704,13 @@ document.querySelectorAll('[data-close-modal], [data-close-detail]').forEach(el 
   document.getElementById(id).addEventListener('input', renderCalc);
 });
 
-// Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
   const tag = document.activeElement.tagName;
   if (e.key === 'Escape') closeModals();
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-  if (e.key.toLowerCase() === 'n') {
-    e.preventDefault();
-    openModal(null);
-  }
-  if (e.key === '/') {
-    e.preventDefault();
-    document.getElementById('searchInput').focus();
-  }
+  if (e.key.toLowerCase() === 'n') { e.preventDefault(); openModal(null); }
+  if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); }
 });
 
-const savedTheme = localStorage.getItem(THEME_KEY);
-if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-
+setInterval(updateCountdown, 1000);
 renderAll();

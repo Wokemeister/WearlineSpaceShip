@@ -1,16 +1,13 @@
-# Wearline SpaceShip (v2)
+# Wearline SpaceShip (v3 — Command Edition)
 
-En modern, fristående webbapp för underhålls- och statusuppföljning — redo att publiceras direkt på **GitHub Pages**.
+En modern, fristående webbapp för underhålls- och statusuppföljning med din egen rymdskeppsbild (`WearlineSpacesship_2.jpg`) som bakgrund — redo för **GitHub Pages**.
 
-## Nyheter i v2
-- **Snabb-loggning i tabell & kort:** `+1`, `+5`, `+10` räknar automatiskt om procent och uppdaterar status vid **70%** (Varning) och **90%** (Kritisk).
-- **Snabb statusväxling:** Klicka direkt på status-pillen (`OK` → `Varning` → `Kritisk`).
-- **Grupperad vy per kategori:** Växla mellan klassisk **Tabell** och **Kategorier** (`Farkost`, `System`, `Säkerhet`, `Logistik`).
-- **Detaljvy (👁):** Se fullständiga anteckningar och senaste uppdateringstid i en separat modal.
-- **Flera checklistor:** Växla mellan *Före start*, *Under drift* och *Efter uppdrag*.
-- **Återställ demo & kortkommandon:** `N` för ny enhet, `/` för sök, `Esc` för att stänga modal.
+## Viktigt före uppladdning
+Lägg din bildfil **`WearlineSpacesship_2.jpg`** i samma mapp (repo-roten) som `index.html`, `styles.css` och `app.js`.
 
-## Publicera på GitHub Pages
-1. Ladda upp `index.html`, `styles.css`, `app.js` och `README.md` till ditt GitHub-repository.
-2. Gå till **Settings → Pages**.
-3. Välj branch `main` och mapp `/ (root)`, och klicka på **Save**.
+## Nyheter i v3
+- **Fullskärmsbakgrund (`WearlineSpacesship_2.jpg`):** Med mörkt skyddslager för bra läsbarhet samt knapp för att växla mellan **Bild**, **Mörk** och **Ljus** bakgrund.
+- **Live-nedräkning till nästa underhållsfönster:** Med knappar för `+72h` och valfri tid.
+- **Flera farkoster / profiler:** Växla mellan *Wearline SpaceShip Alpha* och *Wearline Cargo Runner B2*.
+- **Kritisk varningsbanner + snabbfilter:** Tydlig banner när något är `Kritisk`, samt knapp för **Endast varningar**.
+- **Förifyllda komponenter:** *Plasma Thrusters*, *Hull Plating Segment A1*, *Shield Emitter Array*, *Power Core Regulator*, *Life Support Filter* och *Navigation Array*.

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sv" data-theme="dark">
+<html lang="sv" data-theme="image">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wearline SpaceShip — Underhåll & Status (v2)</title>
+  <title>Wearline SpaceShip — Command & Maintenance (v3)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,13 +12,14 @@
       <div class="logo-dot"></div>
       <div>
         <h1 data-i18n="appTitle">Wearline SpaceShip</h1>
-        <p class="subtitle" data-i18n="appSubtitle">Underhålls- &amp; statusuppföljning</p>
+        <p class="subtitle" data-i18n="appSubtitle">AI-Driven Underhålls- &amp; Statuspanel</p>
       </div>
     </div>
 
     <div class="topbar-actions no-print">
+      <select id="shipSelect" class="btn-sm" title="Välj farkost"></select>
+      <button id="bgToggle" class="btn btn-ghost" title="Växla bakgrund">Bakgrund: Bild</button>
       <button id="langToggle" class="btn btn-ghost" title="Byt språk / Switch language">SV / EN</button>
-      <button id="themeToggle" class="btn btn-ghost" title="Byt tema">Tema</button>
       <button id="printBtn" class="btn btn-ghost" data-i18n="printBtn">Skriv ut / PDF</button>
       <button id="resetDemoBtn" class="btn btn-ghost" data-i18n="resetDemo">Återställ demo</button>
       <button id="exportJsonBtn" class="btn btn-secondary" data-i18n="exportJson">Exportera JSON</button>
@@ -32,8 +33,26 @@
   </header>
 
   <main class="container">
-    <!-- KPI Row -->
-    <section class="kpi-grid" aria-label="KPI">
+    <!-- Critical Alert Banner -->
+    <div id="criticalBanner" class="glass alert-banner hidden no-print">
+      <div>
+        <strong>⚠ Kritisk varning:</strong>
+        <span id="criticalBannerText"></span>
+      </div>
+      <button id="bannerFilterBtn" class="btn btn-sm btn-danger-outline">Visa endast kritiska</button>
+    </div>
+
+    <!-- Command Row: Countdown + KPIs -->
+    <section class="command-grid">
+      <div class="glass card countdown-card">
+        <span class="kpi-label" data-i18n="nextWindow">NÄSTA UNDERHÅLLSFÖNSTER</span>
+        <div id="countdownTimer" class="countdown-value">02d : 14h : 37m : 09s</div>
+        <div class="countdown-actions no-print">
+          <button id="resetWindowBtn" class="btn btn-sm btn-ghost">+72h</button>
+          <button id="setWindowBtn" class="btn btn-sm btn-ghost">Ställ in tid</button>
+        </div>
+      </div>
+
       <div class="glass card kpi">
         <span class="kpi-label" data-i18n="kpiTotal">Totalt antal enheter</span>
         <strong id="kpiTotal" class="kpi-value">0</strong>
@@ -107,6 +126,7 @@
         <option value="Varning" data-i18n="statusWarn">Varning</option>
         <option value="Kritisk" data-i18n="statusCritical">Kritisk</option>
       </select>
+      <button id="onlyAlertsBtn" class="btn btn-sm btn-ghost" data-i18n="onlyAlerts">Endast varningar</button>
       <select id="sortSelect">
         <option value="name" data-i18n="sortName">Sortera: Namn</option>
         <option value="usage_desc" data-i18n="sortUsage">Sortera: Slitage (högst först)</option>
