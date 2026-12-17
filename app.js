@@ -1,11 +1,12 @@
-const STORAGE_KEY = 'wearline_spaceship_data_v4';
-const THEME_KEY = 'wearline_spaceship_theme_v4';
-const LANG_KEY = 'wearline_spaceship_lang_v4';
+const STORAGE_KEY = 'wearline_spaceship_data_v6';
+const THEME_KEY = 'wearline_spaceship_theme_v6';
+const LANG_KEY = 'wearline_spaceship_lang_v6';
 
 const I18N = {
   sv: {
     appTitle: 'Wearline SpaceShip',
     appSubtitle: 'AI-Driven Underhålls- & Statuspanel',
+    addShip: '+ Ny farkost',
     nextWindow: 'NÄSTA UNDERHÅLLSFÖNSTER',
     printBtn: 'Skriv ut / PDF',
     resetDemo: 'Återställ demo',
@@ -13,6 +14,7 @@ const I18N = {
     exportCsv: 'Exportera CSV',
     importJson: 'Importera JSON',
     addNew: '+ Ny enhet',
+    kpiAvgWear: 'Snittslitage (farkost)',
     kpiTotal: 'Totalt antal enheter',
     kpiAction: 'Kräver åtgärd',
     kpiCritical: 'Kritisk status',
@@ -56,6 +58,7 @@ const I18N = {
   en: {
     appTitle: 'Wearline SpaceShip',
     appSubtitle: 'AI-Powered Maintenance & Status Panel',
+    addShip: '+ New Ship',
     nextWindow: 'NEXT MAINTENANCE WINDOW',
     printBtn: 'Print / PDF',
     resetDemo: 'Reset demo',
@@ -63,6 +66,7 @@ const I18N = {
     exportCsv: 'Export CSV',
     importJson: 'Import JSON',
     addNew: '+ New Unit',
+    kpiAvgWear: 'Avg Wear (Ship)',
     kpiTotal: 'Total Units',
     kpiAction: 'Action Needed',
     kpiCritical: 'Critical Status',
@@ -135,10 +139,13 @@ function createDefaultState() {
     ],
     checklists: {
       pre: [
-        { id: 'pre1', text: 'Kontrollera kritiska varningar', done: false },
-        { id: 'pre2', text: 'Verifiera backup-export (JSON)', done: false },
-        { id: 'pre3', text: 'Bekräfta bränsle- & syrenivåer', done: true },
-        { id: 'pre4', text: 'Signera driftlogg före start', done: false }
+        { id: 'pre1', text: 'Kontrollera alla kritiska & varningsstatusar', done: false },
+        { id: 'pre2', text: 'Verifiera syre-, tryck- och bränslenivåer', done: true },
+        { id: 'pre3', text: 'Testa sköldemitter & navigationslås', done: false },
+        { id: 'pre4', text: 'Kontrollera skrovintegritet (Hull Plating)', done: false },
+        { id: 'pre5', text: 'Bekräfta kommunikation med mark/basstation', done: false },
+        { id: 'pre6', text: 'Exportera JSON-backup före start', done: false },
+        { id: 'pre7', text: 'Signera starttillstånd & driftlogg', done: false }
       ],
       during: [
         { id: 'dur1', text: 'Logga timmar/cykler via snabb-logg', done: false },
@@ -152,7 +159,7 @@ function createDefaultState() {
       ]
     },
     logs: [
-      { text: 'Wearline SpaceShip v3 (Command) initierad', time: new Date().toLocaleTimeString('sv-SE') }
+      { text: 'Wearline SpaceShip v6 initierad med WearlineSpacesship_4.jpg', time: new Date().toLocaleTimeString('sv-SE') }
     ]
   };
 }
@@ -253,7 +260,11 @@ function renderKPIs() {
   const ok = items.filter(i => i.status === 'OK').length;
   const warn = items.filter(i => i.status === 'Varning').length;
   const crit = items.filter(i => i.status === 'Kritisk').length;
+  const avgWear = total
+    ? Math.round(items.reduce((acc, i) => acc + Math.min(100, (i.current / Math.max(i.limit, 1)) * 100), 0) / total)
+    : 0;
 
+  document.getElementById('kpiAvgWear').textContent = `${avgWear}%`;
   document.getElementById('kpiTotal').textContent = total;
   document.getElementById('kpiOk').textContent = ok;
   document.getElementById('kpiAction').textContent = warn + crit;
@@ -300,6 +311,12 @@ function renderChart() {
 function renderChecklist() {
   const key = document.getElementById('checklistSelect').value;
   const items = state.checklists[key] || [];
+  const doneCount = items.filter(c => c.done).length;
+  const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+  document.getElementById('checklistProgressText').textContent = `${doneCount} / ${items.length} klara (${pct}%)`;
+  document.getElementById('checklistBarFill').style.width = `${pct}%`;
+
   const ul = document.getElementById('checklist');
   ul.innerHTML = items.map(c => `
     <li>
@@ -307,6 +324,7 @@ function renderChecklist() {
         <input type="checkbox" data-check-key="${key}" data-check-id="${c.id}" ${c.done ? 'checked' : ''} />
         <span>${c.text}</span>
       </label>
+      <button type="button" class="btn btn-sm btn-ghost" data-del-check="${c.id}" title="Ta bort">✕</button>
     </li>
   `).join('');
 }
@@ -327,7 +345,7 @@ function getFilteredItems() {
   });
 
   if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
-  if (sort === 'usage_desc') list.sort((a, b) => (b.current / b.limit) - (a.current / a.limit));
+  if (sort === 'usage_desc') list.sort((a, b) => (b.current / b.limit) - (a.current / b.limit));
   if (sort === 'updated_desc') list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
   return list;
 }
@@ -550,6 +568,23 @@ function downloadFile(content, filename, type) {
 document.getElementById('itemsBody').addEventListener('click', handleUnitAction);
 document.getElementById('groupedView').addEventListener('click', handleUnitAction);
 
+document.getElementById('addShipBtn').addEventListener('click', () => {
+  const name = prompt('Namn på ny farkost:');
+  if (!name || !name.trim()) return;
+  pushUndo();
+  const id = 'ship-' + Date.now();
+  state.ships.push({
+    id,
+    name: name.trim(),
+    items: [
+      { id: 'u_' + Date.now(), name: 'Huvudmotor', category: 'Farkost', owner: 'Besättning', status: 'OK', current: 0, limit: 500, tags: ['ny'], notes: 'Ny farkost registrerad.', updatedAt: new Date().toISOString() }
+    ]
+  });
+  state.activeShipId = id;
+  addLog(`Skapade ny farkost: ${name.trim()}`);
+  renderAll();
+});
+
 document.getElementById('shipSelect').addEventListener('change', (e) => {
   state.activeShipId = e.target.value;
   addLog(`Bytte aktiv farkost till ${getActiveShip().name}`);
@@ -612,7 +647,7 @@ document.getElementById('undoBtn').addEventListener('click', () => {
 });
 
 document.getElementById('exportJsonBtn').addEventListener('click', () => {
-  downloadFile(JSON.stringify(state, null, 2), 'wearline-spaceship-backup-v3.json', 'application/json');
+  downloadFile(JSON.stringify(state, null, 2), 'wearline-spaceship-backup-v6.json', 'application/json');
   addLog('Exporterade JSON-backup');
   renderLogs(); saveState();
 });
@@ -624,7 +659,8 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
     const val = Array.isArray(i[h]) ? i[h].join(';') : (i[h] ?? '');
     return `"${String(val).replace(/"/g, '""')}"`;
   }).join(','));
-  downloadFile([headers.join(','), ...rows].join('\n'), `wearline-${ship.id}.csv`, 'text/csv;charset=utf-8');
+  downloadFile([headers.join(','), ...rows].join('
+'), `wearline-${ship.id}.csv`, 'text/csv;charset=utf-8');
   addLog(`Exporterade CSV (${ship.name})`);
   renderLogs(); saveState();
 });
@@ -680,6 +716,40 @@ document.getElementById('itemForm').addEventListener('submit', (e) => {
 });
 
 document.getElementById('checklistSelect').addEventListener('change', renderChecklist);
+
+document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+  const key = document.getElementById('checklistSelect').value;
+  pushUndo();
+  (state.checklists[key] || []).forEach(c => { c.done = false; });
+  addLog(`Nollställde checklista (${key})`);
+  renderAll();
+});
+
+document.getElementById('addChecklistForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('newCheckInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const key = document.getElementById('checklistSelect').value;
+  pushUndo();
+  state.checklists[key] = state.checklists[key] || [];
+  state.checklists[key].push({ id: 'chk_' + Date.now(), text, done: false });
+  input.value = '';
+  addLog(`Ny checkpunkt (${key}): ${text}`);
+  renderAll();
+});
+
+document.getElementById('checklist').addEventListener('click', (e) => {
+  const delBtn = e.target.closest('button[data-del-check]');
+  if (!delBtn) return;
+  const key = document.getElementById('checklistSelect').value;
+  const id = delBtn.dataset.delCheck;
+  pushUndo();
+  state.checklists[key] = (state.checklists[key] || []).filter(c => c.id !== id);
+  addLog(`Tog bort checkpunkt (${key})`);
+  renderAll();
+});
+
 document.getElementById('checklist').addEventListener('change', (e) => {
   const key = e.target.dataset.checkKey;
   const id = e.target.dataset.checkId;

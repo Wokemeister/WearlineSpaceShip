@@ -1,9 +1,9 @@
 :root {
-  --bg: #070b14;
-  --bg-accent: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 40%),
-               radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.15), transparent 42%);
-  --card: rgba(8, 14, 28, 0.72);
-  --border: rgba(148, 163, 184, 0.24);
+  --bg: #060b18;
+  --bg-accent: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
+               radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 42%);
+  --card: rgba(7, 13, 27, 0.62);
+  --border: rgba(148, 163, 184, 0.25);
   --text: #e2e8f0;
   --muted: #94a3b8;
   --primary: #38bdf8;
@@ -14,23 +14,12 @@
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
 }
 
-[data-theme="image"] body {
-  background:
-    linear-gradient(180deg, rgba(4, 9, 20, 0.72) 0%, rgba(4, 9, 20, 0.62) 45%, rgba(4, 9, 20, 0.84) 100%),
-    url("WearlineSpacesship_2.jpg") center / cover no-repeat fixed,
-    var(--bg);
-}
-
-[data-theme="dark"] body {
-  background: var(--bg-accent), var(--bg);
-}
-
 [data-theme="light"] {
   --bg: #f1f5f9;
   --bg-accent: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
                radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.12), transparent 42%);
-  --card: rgba(255, 255, 255, 0.9);
-  --border: rgba(15, 23, 42, 0.12);
+  --card: rgba(255, 255, 255, 0.88);
+  --border: rgba(15, 23, 42, 0.14);
   --text: #0f172a;
   --muted: #475569;
   --primary: #0284c7;
@@ -39,11 +28,39 @@
 }
 
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, sans-serif;
   color: var(--text);
   min-height: 100vh;
+  background-color: var(--bg);
+}
+
+/* Bakgrundslager med WearlineSpacesship_4.jpg */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+[data-theme="image"] .bg-layer {
+  background-image:
+    linear-gradient(180deg, rgba(4, 9, 20, 0.52) 0%, rgba(4, 9, 20, 0.38) 50%, rgba(4, 9, 20, 0.68) 100%),
+    url("./WearlineSpacesship_4.jpg");
+}
+
+[data-theme="dark"] .bg-layer {
+  background-image: var(--bg-accent);
+}
+
+[data-theme="light"] .bg-layer {
+  background-image: var(--bg-accent);
 }
 
 .hidden { display: none !important; }
@@ -56,13 +73,13 @@ body {
   gap: 1rem;
   padding: 0.95rem 1.5rem;
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(6, 11, 22, 0.8);
+  background: rgba(6, 11, 22, 0.76);
 }
-[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.88); }
+[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.86); }
 
 .brand { display: flex; align-items: center; gap: 0.75rem; }
 .logo-dot {
@@ -76,7 +93,7 @@ body {
 .topbar-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
 
 .container {
-  max-width: 1340px;
+  max-width: 1360px;
   margin: 1.25rem auto 3rem;
   padding: 0 1.25rem;
   display: grid;
@@ -87,7 +104,7 @@ body {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   box-shadow: var(--shadow);
 }
 
@@ -99,13 +116,13 @@ body {
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-color: rgba(239, 68, 68, 0.65);
-  background: rgba(127, 29, 29, 0.55);
+  background: rgba(127, 29, 29, 0.65);
   color: #fecaca;
 }
 .btn-danger-outline {
   border-color: #f87171;
   color: #fecaca;
-  background: rgba(239, 68, 68, 0.18);
+  background: rgba(239, 68, 68, 0.22);
 }
 
 .card { padding: 1rem 1.15rem; }
@@ -113,16 +130,16 @@ body {
 
 .command-grid {
   display: grid;
-  grid-template-columns: 1.7fr repeat(4, 1fr);
+  grid-template-columns: 1.6fr repeat(5, 1fr);
   gap: 0.85rem;
 }
-@media (max-width: 980px) {
-  .command-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+@media (max-width: 1120px) {
+  .command-grid { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
 }
 
 .countdown-card { display: grid; gap: 0.35rem; align-content: center; }
 .countdown-value {
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--primary);
@@ -130,15 +147,16 @@ body {
 }
 .countdown-actions { display: flex; gap: 0.35rem; margin-top: 0.2rem; }
 
-.kpi-label { font-size: 0.76rem; color: var(--muted); display: block; letter-spacing: 0.03em; }
-.kpi-value { font-size: 1.9rem; margin-top: 0.25rem; display: block; }
+.kpi-label { font-size: 0.75rem; color: var(--muted); display: block; letter-spacing: 0.03em; }
+.kpi-value { font-size: 1.85rem; margin-top: 0.25rem; display: block; }
+.text-primary { color: var(--primary); }
 .text-ok { color: var(--ok); }
 .text-warn { color: var(--warn); }
 .text-danger { color: var(--danger); }
 
 .widgets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 0.85rem;
 }
 
@@ -157,9 +175,15 @@ body {
   font-size: 0.88rem;
 }
 
-.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
-.checklist label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer; }
+.checklist-controls { display: flex; gap: 0.3rem; align-items: center; }
+.checklist-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+.checklist-bar { width: 100% !important; height: 6px !important; margin-bottom: 0.6rem !important; }
+.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; max-height: 210px; overflow-y: auto; }
+.checklist li { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+.checklist label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer; flex: 1; }
 .checklist input:checked + span { text-decoration: line-through; color: var(--muted); }
+.add-check-form { display: flex; gap: 0.35rem; margin-top: 0.65rem; }
+.add-check-form input { flex: 1; padding: 0.35rem 0.55rem; font-size: 0.82rem; }
 
 .controls {
   display: flex;
@@ -171,7 +195,7 @@ body {
 .view-toggle { display: flex; gap: 0.3rem; }
 
 input, select, textarea {
-  background: rgba(15, 23, 42, 0.42);
+  background: rgba(15, 23, 42, 0.55);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -198,7 +222,7 @@ input, select, textarea {
 .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--primary); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; font-weight: 600; }
-.btn-secondary { background: rgba(148, 163, 184, 0.16); }
+.btn-secondary { background: rgba(148, 163, 184, 0.18); }
 .btn-ghost { background: transparent; }
 .btn-active { background: rgba(245, 158, 11, 0.25); border-color: var(--warn); color: var(--warn); }
 .btn-sm { padding: 0.26rem 0.5rem; font-size: 0.75rem; }
@@ -275,7 +299,7 @@ th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: 
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.65rem;
-  background: rgba(10, 16, 30, 0.65);
+  background: rgba(10, 16, 30, 0.72);
   display: grid;
   gap: 0.4rem;
   font-size: 0.82rem;
@@ -323,6 +347,7 @@ th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: 
 }
 
 @media print {
+  .bg-layer { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   .no-print { display: none !important; }
   .glass { background: #fff !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
