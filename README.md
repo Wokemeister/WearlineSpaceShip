@@ -1,22 +1,22 @@
 # Wearline SpaceShip
 
-A dependency-free web app for tracking spaceship and rocket maintenance by hours left. Sister app of Airplane Wearline.
+En modern, fristående webbapp för underhålls- och statusuppföljning — redo att publiceras direkt på **GitHub Pages**.
 
-## Features
-- Add spaceships, then add any number of systems and parts (engines, tanks, thermal protection, life support and more)
-- One click on **Add standard parts** loads ~225 parts across 25 systems
-- Alarm schedule: **2 h**, **8 h**, **24 h**, **48 h** and **80 h** (crossing 2 h gives a banner and alarm, 80 h a soft beep and notification)
-- **Today**, **Week overview** and **Month plan** with material planning (to order, ordered, in stock)
-- Two clocks per spaceship: **Mission time** and **Machine time**; each part counts by one of them
-- **Mark done** asks for the next interval, labor time and costs
-- **History and logs** and **Service costs** tabs, everything editable
-- Data is saved in your browser (localStorage)
+## Funktioner
+- **Datahantering:** Exportera/importera JSON-backup, exportera CSV, sök, filtrera, sortera, redigera, duplicera, ta bort och **Ångra**.
+- **Överblick & KPI:er:** Live-kort för totalt antal enheter, åtgärdskrav, kritiska larm och klara enheter.
+- **Visualisering & Verktyg:** SVG-diagram för statusfördelning, marginalkalkylator och checklista inför drift.
+- **Design & Användbarhet:** Mörkt glastema & ljust tema, språkväxlare (**SV / EN**), samt utskriftsvänlig vy (`@media print`).
+- **Sparas lokalt:** All data, tema och språkval sparas automatiskt i webbläsarens `localStorage`.
 
-## Run it
-Open `index.html` in a browser. No build step. Everything, including the background image, is inside the single file.
+## Filer
+- `index.html` — Huvudstruktur och modal
+- `styles.css` — Tema, glasmorfism och utskriftslayout
+- `app.js` — All logik, diagram, import/export och `localStorage`
+- `README.md` — Denna dokumentation
 
-## Publish with GitHub Pages
-1. Create a repository and upload `index.html` and `README.md`
-2. Settings -> Pages -> Deploy from branch -> `main` / root
-
-> Planning aid only. Real launch vehicle maintenance must follow your approved procedures and certified personnel.
+## Publicera på GitHub Pages
+1. Skapa ett nytt repository på GitHub.
+2. Ladda upp `index.html`, `styles.css`, `app.js` och `README.md`.
+3. Gå till **Settings → Pages**.
+4. Välj branch `main` och mapp `/ (root)`, och klicka på **Save**.
