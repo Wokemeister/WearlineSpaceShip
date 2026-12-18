@@ -1,22 +1,16 @@
-# Wearline SpaceShip
+# Beyonde Trader
 
-A dependency-free web app for tracking spaceship and rocket maintenance by hours left. Sister app of Airplane Wearline.
+Interactive technical analysis, position sizing, drawdown analysis, portfolio backtesting, and fundamental analysis in a single-file web app.
 
-## Features
-- Add spaceships, then add any number of systems and parts (engines, tanks, thermal protection, life support and more)
-- One click on **Add standard parts** loads ~225 parts across 25 systems
-- Alarm schedule: **2 h**, **8 h**, **24 h**, **48 h** and **80 h** (crossing 2 h gives a banner and alarm, 80 h a soft beep and notification)
-- **Today**, **Week overview** and **Month plan** with material planning (to order, ordered, in stock)
-- Two clocks per spaceship: **Mission time** and **Machine time**; each part counts by one of them
-- **Mark done** asks for the next interval, labor time and costs
-- **History and logs** and **Service costs** tabs, everything editable
-- Data is saved in your browser (localStorage)
+## What's New
+- **Theme Toggle** (Light / Dark) saved in `localStorage`
+- **Auto-saved stocks** in the browser (`localStorage`) + *Clear all stocks* button
+- **Interactive Hover Tooltips** on price, equity, and portfolio charts
+- **Drawdown (Underwater) Charts** in Backtest and Portfolio tabs
+- **Trade Log (`<details>`) + Export CSV** button for both Backtest and Portfolio
+- **Position Size Calculator** (2× ATR stop-loss & 2R target) in the Signals tab
+- **Correlation Matrix** (daily returns) in the Portfolio tab
+- **Copy Setup Link** (URL hash) in the Backtest tab
 
-## Run it
-Open `index.html` in a browser. No build step. Everything, including the background image, is inside the single file.
-
-## Publish with GitHub Pages
-1. Create a repository and upload `index.html` and `README.md`
-2. Settings -> Pages -> Deploy from branch -> `main` / root
-
-> Planning aid only. Real launch vehicle maintenance must follow your approved procedures and certified personnel.
+## Deploy on GitHub Pages
+Upload `index.html`, `manifest.webmanifest`, and `README.md` to your `main` branch. GitHub Pages will serve `index.html` automatically.
