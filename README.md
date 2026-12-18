@@ -1,16 +1,17 @@
-# Beyonde Trader
+# Beyonde Trader Pro
 
-Interactive technical analysis, position sizing, drawdown analysis, portfolio backtesting, and fundamental analysis in a single-file web app.
+Komplett, modulär trading- och analysplattform redo att laddas upp direkt till GitHub Pages (inklusive bakgrundsbilden `Beyondetrader.jpg`).
 
-## What's New
-- **Theme Toggle** (Light / Dark) saved in `localStorage`
-- **Auto-saved stocks** in the browser (`localStorage`) + *Clear all stocks* button
-- **Interactive Hover Tooltips** on price, equity, and portfolio charts
-- **Drawdown (Underwater) Charts** in Backtest and Portfolio tabs
-- **Trade Log (`<details>`) + Export CSV** button for both Backtest and Portfolio
-- **Position Size Calculator** (2× ATR stop-loss & 2R target) in the Signals tab
-- **Correlation Matrix** (daily returns) in the Portfolio tab
-- **Copy Setup Link** (URL hash) in the Backtest tab
+## Filer i paketet
+- `index.html` – Huvudgränssnitt med flikar och SV/EN-stöd
+- `style.css` – Glassmorphism-tema med `Beyondetrader.jpg` som fast bakgrund
+- `engine.js` – Indikatorer (SMA, EMA, RSI, MACD), Watchlist-skanner, Backtest A/B, Custom Strategy Builder, Heatmap, Korrelation & Live-API (Yahoo Finance med demo-fallback)
+- `charts.js` – HTML5 Canvas-grafer (Linje, Candlesticks + Volym, Equity-jämförelse, Drawdown)
+- `app.js` – UI-logik, Handelsjournal (`localStorage`), Position Sizing & Service Worker
+- `manifest.json` & `sw.js` – PWA-stöd för offline-användning
+- `Beyondetrader.jpg` – Redo att användas direkt utan ändringar
 
-## Deploy on GitHub Pages
-Upload `index.html`, `manifest.webmanifest`, and `README.md` to your `main` branch. GitHub Pages will serve `index.html` automatically.
+## Så lägger du upp på GitHub
+1. Packa upp zip-filen.
+2. Ladda upp **alla filer** (inklusive `Beyondetrader.jpg`) till roten av ditt GitHub-repo.
+3. Gå till **Settings → Pages** och välj `main` branch → `/ (root)` → **Save**.
